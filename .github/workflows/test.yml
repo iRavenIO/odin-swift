@@ -14,10 +14,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # On Intel: the machines with Apple silicon are often all taken at GitHub, and a run is then dropped.
   macos:
     name: Tests on macOS
-    runs-on: macos-26
-    timeout-minutes: 30
+    runs-on: macos-26-intel
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,7 +30,7 @@ jobs:
         run: swift build --build-tests
       # One after another: some tests move hundreds of megabytes, and the machine is small.
       - name: Test
-        timeout-minutes: 15
+        timeout-minutes: 30
         # To a file: a failed expectation can print megabytes, and the test runner stands still when a pipe is full.
         run: |
           swift test --skip-build --no-parallel > test.log 2>&1 || failed=yes
@@ -44,8 +45,8 @@ jobs:
 
   ios:
     name: Build for iOS
-    runs-on: macos-26
-    timeout-minutes: 20
+    runs-on: macos-26-intel
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
