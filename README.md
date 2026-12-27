@@ -12,7 +12,7 @@ It runs on iOS 17 and macOS 14 or later and needs nothing besides the system.
 
 ## Install
 
-You need Swift 6 and the address of an Odin installation, version 0.6.1 for all that is here. The code of Odin itself is in [iRavenIO/odin](https://github.com/iRavenIO/odin) and the repositories beside it; there is no release of the servers to install yet. [odin.iraven.io](https://odin.iraven.io) says what works. In `Package.swift`:
+You need Swift 6 and the address of an Odin installation, version 0.6.1 or later for all that is here. The code of Odin itself is in [iRavenIO/odin](https://github.com/iRavenIO/odin) and the repositories beside it. [Install](https://odin.iraven.io/docs/install/) says how to install it. [odin.iraven.io](https://odin.iraven.io) says what works. In `Package.swift`:
 
 ```swift
 dependencies: [.package(url: "https://github.com/iRavenIO/odin-swift.git", exact: "0.6.1")],
