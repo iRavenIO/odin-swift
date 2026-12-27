@@ -1,0 +1,128 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Drive", "version": "0.0.0" },
+  "components": {
+    "responses": {
+      "Asked": { "description": "ok", "content": {
+        "application/json": { "schema": { "type": "object", "required": ["words"], "properties": { "words": { "type": "string" } } } },
+        "text/event-stream": { "schema": { "type": "string" } } } },
+      "None": { "description": "none" }
+    },
+    "schemas": {
+      "Kind": { "type": "string", "enum": ["file", "folder", "default", "text/plain", "1x", ""] },
+      "Name": { "type": "string" },
+      "Note": { "type": ["object", "null"], "properties": { "text": { "type": "string" } } },
+      "Names": { "type": "array", "items": { "$ref": "#/components/schemas/Name" } },
+      "Labels": { "type": "object", "additionalProperties": { "type": "string" } },
+      "Nothing": { "type": "object", "additionalProperties": false },
+      "Anything": {},
+      "Item": {
+        "type": "object",
+        "required": ["id", "kind", "parent_id"],
+        "properties": {
+          "id": { "$ref": "#/components/schemas/Name" },
+          "kind": { "$ref": "#/components/schemas/Kind" },
+          "parent_id": { "type": ["string", "null"], "description": "null at the top" },
+          "default": { "type": "boolean" },
+          "repeat": { "type": "integer" },
+          "size_bytes": { "type": "number" },
+          "note": { "$ref": "#/components/schemas/Note" },
+          "labels": { "$ref": "#/components/schemas/Labels" },
+          "extra": {},
+          "state": { "type": ["string", "null"], "enum": ["open", "shut", null] },
+          "owner": { "type": "object", "properties": { "user_id": { "type": "string" } } },
+          "history": { "type": "array", "items": { "type": "object", "properties": { "at": { "type": "string", "format": "date-time" } } } },
+          "children": { "type": "array", "items": { "$ref": "#/components/schemas/Item" } }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/drive/v1/items/{item_id}": {
+      "parameters": [ { "name": "item_id", "in": "path", "required": true, "schema": { "type": "string" } } ],
+      "get": {
+        "operationId": "getItem",
+        "summary": "First line\n} public func injected() {}\r*/ \u2028 let x = 1",
+        "description": "Ends with a backslash \\",
+        "parameters": [
+          { "name": "limit", "in": "query", "schema": { "type": "integer" } },
+          { "name": "kinds", "in": "query", "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Kind" } } },
+          { "name": "order", "in": "query", "schema": { "type": "string", "enum": ["asc", "desc"] } },
+          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "type": "string" }, "description": "one\ntwo" }
+        ],
+        "responses": {
+          "200": { "description": "ok", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Item" } } } },
+          "404": { "description": "none", "content": { "application/json": { "schema": {} } } }
+        }
+      },
+      "put": {
+        "operationId": "putItem",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Item" } } } },
+        "responses": { "204": { "description": "done" } }
+      },
+      "patch": {
+        "operationId": "default",
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object", "properties": { "name\"\\(1)": { "type": "string" } } } } } },
+        "responses": { "200": { "content": { "application/json": { "schema": { "type": "object", "properties": { "ok": { "type": "boolean" } } } } } } }
+      }
+    },
+    "/drive/v1/items/{item_id}/content": {
+      "parameters": [ { "name": "item_id", "in": "path", "required": true, "schema": { "type": "string" } } ],
+      "get": {
+        "operationId": "getContent",
+        "responses": { "200": { "content": { "application/octet-stream": {} } } }
+      },
+      "post": {
+        "operationId": "postContent",
+        "requestBody": { "required": true, "content": { "application/octet-stream": { "schema": { "type": "string", "format": "binary" } } } },
+        "responses": { "201": { "content": { "application/json": { "schema": { "type": ["array", "null"], "items": { "$ref": "#/components/schemas/Note" } } } } } }
+      }
+    },
+    "/drive/v1/ask": {
+      "post": {
+        "operationId": "ask",
+        "parameters": [ { "name": "Odin-Tag-{name}", "in": "header", "schema": { "type": "string" } } ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": {
+          "type": "object", "required": ["who", "from"], "additionalProperties": true,
+          "properties": {
+            "who": { "oneOf": [ { "type": "string", "const": "all" }, { "type": "array", "items": { "type": "string" } }, { "$ref": "#/components/schemas/Item" } ] },
+            "from": { "type": ["string", "integer", "null"] },
+            "type": { "type": "string", "nullable": true }
+          }
+        } } } },
+        "responses": { "200": { "$ref": "#/components/responses/Asked" }, "404": { "$ref": "#/components/responses/None" } }
+      }
+    },
+    "/drive/v1/form": {
+      "post": {
+        "operationId": "sendForm",
+        "requestBody": { "required": true, "content": { "application/x-www-form-urlencoded": { "schema": {
+          "type": "object", "required": ["a"], "properties": { "a": { "type": "string" }, "b": { "type": "string" } } } } } },
+        "responses": { "204": { "description": "done" } }
+      }
+    },
+    "/drive/v1/parts": {
+      "post": {
+        "operationId": "sendParts",
+        "requestBody": { "required": true, "content": { "multipart/form-data": { "schema": {
+          "type": "object", "required": ["info"], "properties": { "info": { "type": "object", "properties": { "a": { "type": "string" } } } },
+          "additionalProperties": { "type": "string", "format": "binary" } } } } },
+        "responses": { "204": { "description": "done" } }
+      }
+    },
+    "/drive/v1/traces": {
+      "post": {
+        "operationId": "sendTraces",
+        "requestBody": { "required": true, "content": {
+          "application/x-protobuf": { "schema": { "type": "string", "format": "binary" } },
+          "application/json": { "schema": { "type": "object", "required": ["only"], "properties": { "only": { "type": "boolean", "enum": [true] } } } } } },
+        "responses": { "202": { "description": "taken", "content": {
+          "application/x-protobuf": { "schema": { "type": "string", "format": "binary" } },
+          "application/json": { "schema": { "type": "object", "required": ["words"], "properties": { "words": { "type": "string" } } } } } } }
+      }
+    },
+    "/drive/v1/page": {
+      "get": { "operationId": "onlyForABrowser", "responses": { "302": { "description": "elsewhere" } } }
+    }
+  }
+}

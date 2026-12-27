@@ -1,0 +1,54 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    name: Tests on macOS
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: swift --version
+      - name: The raw layer matches the descriptions
+        run: swift Scripts/gen.swift --check
+      - name: Build
+        run: swift build --build-tests
+      # One after another: some tests move hundreds of megabytes, and the machine is small.
+      - name: Test
+        timeout-minutes: 15
+        # To a file: a failed expectation can print megabytes, and the test runner stands still when a pipe is full.
+        run: |
+          swift test --skip-build --no-parallel > test.log 2>&1 || failed=yes
+          grep -a "✘" test.log | cut -c1-2000 || true
+          tail -n 1 test.log | cut -c1-2000
+          [ -z "$failed" ]
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure() || cancelled()
+        with:
+          name: test-log
+          path: test.log
+
+  ios:
+    name: Build for iOS
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: xcodebuild build -quiet -scheme Odin -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO
