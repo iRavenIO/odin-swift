@@ -1823,18 +1823,26 @@ public enum HuginnRaw {
 
     public struct ModelEntry: Odin.RawModel {
         public var created: Swift.Int
+        /// the doors that at least one enabled model of the name serves, those of its first model first, in their order
+        public var doors: [Swift.String]
         public var id: Swift.String
+        /// how many enabled models the name has
+        public var models: Swift.Int
         public var object: Swift.String
         public var ownedBy: Swift.String
-        public init(created v_created: Swift.Int, id v_id: Swift.String, object v_object: Swift.String, ownedBy v_ownedBy: Swift.String) {
+        public init(created v_created: Swift.Int, doors v_doors: [Swift.String], id v_id: Swift.String, models v_models: Swift.Int, object v_object: Swift.String, ownedBy v_ownedBy: Swift.String) {
             self.created = v_created
+            self.doors = v_doors
             self.id = v_id
+            self.models = v_models
             self.object = v_object
             self.ownedBy = v_ownedBy
         }
         enum CodingKeys: Swift.String, Swift.CodingKey {
             case created = "created"
+            case doors = "doors"
             case id = "id"
+            case models = "models"
             case object = "object"
             case ownedBy = "owned_by"
         }
@@ -2735,7 +2743,7 @@ public enum HuginnRaw {
             public var resetsAt: Swift.String
             public var settled: Swift.Int
             public var stops: Swift.Bool
-            /// empty for the installation, for a group, and for a user or a key that the request does not name
+            /// empty for the installation, for a group, for a run, and for a user or a key that the request does not name
             public var subjectId: Swift.String
             public var subjectKind: SubjectKind
             public var window: Window
@@ -2767,6 +2775,7 @@ public enum HuginnRaw {
                 public static let user = Self(rawValue: "user")
                 public static let key = Self(rawValue: "key")
                 public static let provider = Self(rawValue: "provider")
+                public static let run = Self(rawValue: "run")
             }
             public struct Window: Swift.RawRepresentable, Swift.Codable, Swift.Sendable, Swift.Hashable {
                 public var rawValue: Swift.String
@@ -2774,6 +2783,7 @@ public enum HuginnRaw {
                 public static let day = Self(rawValue: "day")
                 public static let week = Self(rawValue: "week")
                 public static let month = Self(rawValue: "month")
+                public static let run = Self(rawValue: "run")
             }
         }
         public struct DependsOnItem: Swift.RawRepresentable, Swift.Codable, Swift.Sendable, Swift.Hashable {
@@ -3038,7 +3048,7 @@ public enum HuginnRaw {
         public var door: Door
         /// for the door native only: the driver in the address
         public var driver: Swift.String?
-        /// only those that decide something: accept, content-type, anthropic-version, anthropic-beta, openai-beta, odin-policy, odin-model, odin-provider, odin-no-fallback, odin-cache. Any other is refused, so that no credential is written here.
+        /// only those that decide something: accept, content-type, anthropic-version, anthropic-beta, openai-beta, odin-policy, odin-model, odin-provider, odin-no-fallback, odin-cache, odin-run-ceiling. Any other is refused, so that no credential is written here.
         public var headers: [Swift.String: Swift.String]?
         /// for the door native only: what follows the driver in the address
         public var path: Swift.String?
@@ -3898,7 +3908,7 @@ public enum HuginnRaw {
     /// - odinPolicy:
     /// replaces the policy at both levels for this call. Needs the right huginn.route.override; empty counts as not sent.
     /// - odinModel:
-    /// only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override; empty counts as not sent.
+    /// only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override, or huginn.route.same_model, which gives this header alone and no model outside the chain; empty counts as not sent.
     /// - odinProvider:
     /// only this provider's routes; one that serves nothing of the call answers 503 model_unavailable. Needs the right huginn.route.override; empty counts as not sent.
     /// - odinNoFallback:
@@ -3917,7 +3927,9 @@ public enum HuginnRaw {
     /// the prompt used, as <name>@<version>; the name has the form of a trace id and the version is a number; else it is ignored
     /// - odinTag: from the end of the name to the value.
     /// a tag of the call, which rules, usage and the trace see: at most 8, a name of 1 to 32 of a-z, 0-9 and _, a value of at most 64 characters; more, another name or a longer value is refused with 400 naming the header. One that holds a credential or an email address is left out of usage and trace; a URL is left out of usage, and of a trace below the level content.
-    public static func callProvider(over http: any Odin.RawHTTP, driver p_driver: Swift.String, path p_path: Swift.String, odinPolicy p_odinPolicy: Swift.String? = nil, odinModel p_odinModel: Swift.String? = nil, odinProvider p_odinProvider: Swift.String? = nil, odinNoFallback p_odinNoFallback: Swift.String? = nil, odinCache p_odinCache: Swift.String? = nil, odinTrace p_odinTrace: CallProviderOdinTrace? = nil, odinTraceId p_odinTraceId: Swift.String? = nil, odinParentId p_odinParentId: Swift.String? = nil, odinSessionId p_odinSessionId: Swift.String? = nil, odinPrompt p_odinPrompt: Swift.String? = nil, odinTag p_odinTag: [Swift.String: Swift.String] = [:], body p_body: CallProviderBody) async throws -> [Swift.String: Odin.JSONValue] {
+    /// - odinRunCeiling:
+    /// credits that the run named by odin-tag-run may cost: the first amount holds, and every later call with that tag is held against it, for the user or for a key without one, until 24 hours after the last. Needs the right huginn.ceiling.run, else 403; without the tag or with another value than a whole number from 1 it is 400. A refusal is 429 ceiling_reached with subject_kind run.
+    public static func callProvider(over http: any Odin.RawHTTP, driver p_driver: Swift.String, path p_path: Swift.String, odinPolicy p_odinPolicy: Swift.String? = nil, odinModel p_odinModel: Swift.String? = nil, odinProvider p_odinProvider: Swift.String? = nil, odinNoFallback p_odinNoFallback: Swift.String? = nil, odinCache p_odinCache: Swift.String? = nil, odinTrace p_odinTrace: CallProviderOdinTrace? = nil, odinTraceId p_odinTraceId: Swift.String? = nil, odinParentId p_odinParentId: Swift.String? = nil, odinSessionId p_odinSessionId: Swift.String? = nil, odinPrompt p_odinPrompt: Swift.String? = nil, odinTag p_odinTag: [Swift.String: Swift.String] = [:], odinRunCeiling p_odinRunCeiling: Swift.Int? = nil, body p_body: CallProviderBody) async throws -> [Swift.String: Odin.JSONValue] {
         var headers: [Swift.String: Swift.String] = [:]
         if let p_odinPolicy { headers["Odin-Policy"] = p_odinPolicy }
         if let p_odinModel { headers["Odin-Model"] = p_odinModel }
@@ -3930,6 +3942,7 @@ public enum HuginnRaw {
         if let p_odinSessionId { headers["Odin-Session-Id"] = p_odinSessionId }
         if let p_odinPrompt { headers["Odin-Prompt"] = p_odinPrompt }
         for (k, v) in p_odinTag.sorted(by: { $0.key < $1.key }) { headers["Odin-Tag-" + k] = v }
+        if let p_odinRunCeiling { headers["Odin-Run-Ceiling"] = Swift.String(p_odinRunCeiling) }
         var request = Odin.RawRequest(method: "POST", path: "/huginn/p/\(try Odin.PathValue.encode(p_driver))/\(try Odin.PathValue.encode(p_path))", headers: headers)
         request.body = try Odin.RawBody.json(p_body)
         return try await http.send(request).json(([Swift.String: Odin.JSONValue]).self)
@@ -3939,7 +3952,7 @@ public enum HuginnRaw {
     /// - odinPolicy:
     /// replaces the policy at both levels for this call. Needs the right huginn.route.override; empty counts as not sent.
     /// - odinModel:
-    /// only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override; empty counts as not sent.
+    /// only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override, or huginn.route.same_model, which gives this header alone and no model outside the chain; empty counts as not sent.
     /// - odinProvider:
     /// only this provider's routes; one that serves nothing of the call answers 503 model_unavailable. Needs the right huginn.route.override; empty counts as not sent.
     /// - odinNoFallback:
@@ -3958,7 +3971,9 @@ public enum HuginnRaw {
     /// the prompt used, as <name>@<version>; the name has the form of a trace id and the version is a number; else it is ignored
     /// - odinTag: from the end of the name to the value.
     /// a tag of the call, which rules, usage and the trace see: at most 8, a name of 1 to 32 of a-z, 0-9 and _, a value of at most 64 characters; more, another name or a longer value is refused with 400 naming the header. One that holds a credential or an email address is left out of usage and trace; a URL is left out of usage, and of a trace below the level content.
-    public static func callProvider_stream(over http: any Odin.RawHTTP, driver p_driver: Swift.String, path p_path: Swift.String, odinPolicy p_odinPolicy: Swift.String? = nil, odinModel p_odinModel: Swift.String? = nil, odinProvider p_odinProvider: Swift.String? = nil, odinNoFallback p_odinNoFallback: Swift.String? = nil, odinCache p_odinCache: Swift.String? = nil, odinTrace p_odinTrace: CallProviderOdinTrace? = nil, odinTraceId p_odinTraceId: Swift.String? = nil, odinParentId p_odinParentId: Swift.String? = nil, odinSessionId p_odinSessionId: Swift.String? = nil, odinPrompt p_odinPrompt: Swift.String? = nil, odinTag p_odinTag: [Swift.String: Swift.String] = [:], body p_body: CallProviderBody) async throws -> Odin.EventStream {
+    /// - odinRunCeiling:
+    /// credits that the run named by odin-tag-run may cost: the first amount holds, and every later call with that tag is held against it, for the user or for a key without one, until 24 hours after the last. Needs the right huginn.ceiling.run, else 403; without the tag or with another value than a whole number from 1 it is 400. A refusal is 429 ceiling_reached with subject_kind run.
+    public static func callProvider_stream(over http: any Odin.RawHTTP, driver p_driver: Swift.String, path p_path: Swift.String, odinPolicy p_odinPolicy: Swift.String? = nil, odinModel p_odinModel: Swift.String? = nil, odinProvider p_odinProvider: Swift.String? = nil, odinNoFallback p_odinNoFallback: Swift.String? = nil, odinCache p_odinCache: Swift.String? = nil, odinTrace p_odinTrace: CallProviderOdinTrace? = nil, odinTraceId p_odinTraceId: Swift.String? = nil, odinParentId p_odinParentId: Swift.String? = nil, odinSessionId p_odinSessionId: Swift.String? = nil, odinPrompt p_odinPrompt: Swift.String? = nil, odinTag p_odinTag: [Swift.String: Swift.String] = [:], odinRunCeiling p_odinRunCeiling: Swift.Int? = nil, body p_body: CallProviderBody) async throws -> Odin.EventStream {
         var headers: [Swift.String: Swift.String] = [:]
         if let p_odinPolicy { headers["Odin-Policy"] = p_odinPolicy }
         if let p_odinModel { headers["Odin-Model"] = p_odinModel }
@@ -3971,6 +3986,7 @@ public enum HuginnRaw {
         if let p_odinSessionId { headers["Odin-Session-Id"] = p_odinSessionId }
         if let p_odinPrompt { headers["Odin-Prompt"] = p_odinPrompt }
         for (k, v) in p_odinTag.sorted(by: { $0.key < $1.key }) { headers["Odin-Tag-" + k] = v }
+        if let p_odinRunCeiling { headers["Odin-Run-Ceiling"] = Swift.String(p_odinRunCeiling) }
         var request = Odin.RawRequest(method: "POST", path: "/huginn/p/\(try Odin.PathValue.encode(p_driver))/\(try Odin.PathValue.encode(p_path))", headers: headers)
         request.body = try Odin.RawBody.json(p_body)
         return try await http.events(request)
@@ -4055,7 +4071,7 @@ public enum HuginnRaw {
     /// - odinPolicy:
     /// replaces the policy at both levels for this call. Needs the right huginn.route.override; empty counts as not sent.
     /// - odinModel:
-    /// only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override; empty counts as not sent.
+    /// only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override, or huginn.route.same_model, which gives this header alone and no model outside the chain; empty counts as not sent.
     /// - odinProvider:
     /// only this provider's routes; one that serves nothing of the call answers 503 model_unavailable. Needs the right huginn.route.override; empty counts as not sent.
     /// - odinNoFallback:
@@ -4074,7 +4090,9 @@ public enum HuginnRaw {
     /// the prompt used, as <name>@<version>; the name has the form of a trace id and the version is a number; else it is ignored
     /// - odinTag: from the end of the name to the value.
     /// a tag of the call, which rules, usage and the trace see: at most 8, a name of 1 to 32 of a-z, 0-9 and _, a value of at most 64 characters; more, another name or a longer value is refused with 400 naming the header. One that holds a credential or an email address is left out of usage and trace; a URL is left out of usage, and of a trace below the level content.
-    public static func createChatCompletion(over http: any Odin.RawHTTP, odinPolicy p_odinPolicy: Swift.String? = nil, odinModel p_odinModel: Swift.String? = nil, odinProvider p_odinProvider: Swift.String? = nil, odinNoFallback p_odinNoFallback: Swift.String? = nil, odinCache p_odinCache: Swift.String? = nil, odinTrace p_odinTrace: CreateChatCompletionOdinTrace? = nil, odinTraceId p_odinTraceId: Swift.String? = nil, odinParentId p_odinParentId: Swift.String? = nil, odinSessionId p_odinSessionId: Swift.String? = nil, odinPrompt p_odinPrompt: Swift.String? = nil, odinTag p_odinTag: [Swift.String: Swift.String] = [:], body p_body: CreateChatCompletionBody) async throws -> [Swift.String: Odin.JSONValue] {
+    /// - odinRunCeiling:
+    /// credits that the run named by odin-tag-run may cost: the first amount holds, and every later call with that tag is held against it, for the user or for a key without one, until 24 hours after the last. Needs the right huginn.ceiling.run, else 403; without the tag or with another value than a whole number from 1 it is 400. A refusal is 429 ceiling_reached with subject_kind run.
+    public static func createChatCompletion(over http: any Odin.RawHTTP, odinPolicy p_odinPolicy: Swift.String? = nil, odinModel p_odinModel: Swift.String? = nil, odinProvider p_odinProvider: Swift.String? = nil, odinNoFallback p_odinNoFallback: Swift.String? = nil, odinCache p_odinCache: Swift.String? = nil, odinTrace p_odinTrace: CreateChatCompletionOdinTrace? = nil, odinTraceId p_odinTraceId: Swift.String? = nil, odinParentId p_odinParentId: Swift.String? = nil, odinSessionId p_odinSessionId: Swift.String? = nil, odinPrompt p_odinPrompt: Swift.String? = nil, odinTag p_odinTag: [Swift.String: Swift.String] = [:], odinRunCeiling p_odinRunCeiling: Swift.Int? = nil, body p_body: CreateChatCompletionBody) async throws -> [Swift.String: Odin.JSONValue] {
         var headers: [Swift.String: Swift.String] = [:]
         if let p_odinPolicy { headers["Odin-Policy"] = p_odinPolicy }
         if let p_odinModel { headers["Odin-Model"] = p_odinModel }
@@ -4087,6 +4105,7 @@ public enum HuginnRaw {
         if let p_odinSessionId { headers["Odin-Session-Id"] = p_odinSessionId }
         if let p_odinPrompt { headers["Odin-Prompt"] = p_odinPrompt }
         for (k, v) in p_odinTag.sorted(by: { $0.key < $1.key }) { headers["Odin-Tag-" + k] = v }
+        if let p_odinRunCeiling { headers["Odin-Run-Ceiling"] = Swift.String(p_odinRunCeiling) }
         var request = Odin.RawRequest(method: "POST", path: "/huginn/v1/chat/completions", headers: headers)
         request.body = try Odin.RawBody.json(p_body)
         return try await http.send(request).json(([Swift.String: Odin.JSONValue]).self)
@@ -4096,7 +4115,7 @@ public enum HuginnRaw {
     /// - odinPolicy:
     /// replaces the policy at both levels for this call. Needs the right huginn.route.override; empty counts as not sent.
     /// - odinModel:
-    /// only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override; empty counts as not sent.
+    /// only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override, or huginn.route.same_model, which gives this header alone and no model outside the chain; empty counts as not sent.
     /// - odinProvider:
     /// only this provider's routes; one that serves nothing of the call answers 503 model_unavailable. Needs the right huginn.route.override; empty counts as not sent.
     /// - odinNoFallback:
@@ -4115,7 +4134,9 @@ public enum HuginnRaw {
     /// the prompt used, as <name>@<version>; the name has the form of a trace id and the version is a number; else it is ignored
     /// - odinTag: from the end of the name to the value.
     /// a tag of the call, which rules, usage and the trace see: at most 8, a name of 1 to 32 of a-z, 0-9 and _, a value of at most 64 characters; more, another name or a longer value is refused with 400 naming the header. One that holds a credential or an email address is left out of usage and trace; a URL is left out of usage, and of a trace below the level content.
-    public static func createChatCompletion_stream(over http: any Odin.RawHTTP, odinPolicy p_odinPolicy: Swift.String? = nil, odinModel p_odinModel: Swift.String? = nil, odinProvider p_odinProvider: Swift.String? = nil, odinNoFallback p_odinNoFallback: Swift.String? = nil, odinCache p_odinCache: Swift.String? = nil, odinTrace p_odinTrace: CreateChatCompletionOdinTrace? = nil, odinTraceId p_odinTraceId: Swift.String? = nil, odinParentId p_odinParentId: Swift.String? = nil, odinSessionId p_odinSessionId: Swift.String? = nil, odinPrompt p_odinPrompt: Swift.String? = nil, odinTag p_odinTag: [Swift.String: Swift.String] = [:], body p_body: CreateChatCompletionBody) async throws -> Odin.EventStream {
+    /// - odinRunCeiling:
+    /// credits that the run named by odin-tag-run may cost: the first amount holds, and every later call with that tag is held against it, for the user or for a key without one, until 24 hours after the last. Needs the right huginn.ceiling.run, else 403; without the tag or with another value than a whole number from 1 it is 400. A refusal is 429 ceiling_reached with subject_kind run.
+    public static func createChatCompletion_stream(over http: any Odin.RawHTTP, odinPolicy p_odinPolicy: Swift.String? = nil, odinModel p_odinModel: Swift.String? = nil, odinProvider p_odinProvider: Swift.String? = nil, odinNoFallback p_odinNoFallback: Swift.String? = nil, odinCache p_odinCache: Swift.String? = nil, odinTrace p_odinTrace: CreateChatCompletionOdinTrace? = nil, odinTraceId p_odinTraceId: Swift.String? = nil, odinParentId p_odinParentId: Swift.String? = nil, odinSessionId p_odinSessionId: Swift.String? = nil, odinPrompt p_odinPrompt: Swift.String? = nil, odinTag p_odinTag: [Swift.String: Swift.String] = [:], odinRunCeiling p_odinRunCeiling: Swift.Int? = nil, body p_body: CreateChatCompletionBody) async throws -> Odin.EventStream {
         var headers: [Swift.String: Swift.String] = [:]
         if let p_odinPolicy { headers["Odin-Policy"] = p_odinPolicy }
         if let p_odinModel { headers["Odin-Model"] = p_odinModel }
@@ -4128,6 +4149,7 @@ public enum HuginnRaw {
         if let p_odinSessionId { headers["Odin-Session-Id"] = p_odinSessionId }
         if let p_odinPrompt { headers["Odin-Prompt"] = p_odinPrompt }
         for (k, v) in p_odinTag.sorted(by: { $0.key < $1.key }) { headers["Odin-Tag-" + k] = v }
+        if let p_odinRunCeiling { headers["Odin-Run-Ceiling"] = Swift.String(p_odinRunCeiling) }
         var request = Odin.RawRequest(method: "POST", path: "/huginn/v1/chat/completions", headers: headers)
         request.body = try Odin.RawBody.json(p_body)
         return try await http.events(request)
@@ -4137,7 +4159,7 @@ public enum HuginnRaw {
     /// - odinPolicy:
     /// replaces the policy at both levels for this call. Needs the right huginn.route.override; empty counts as not sent.
     /// - odinModel:
-    /// only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override; empty counts as not sent.
+    /// only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override, or huginn.route.same_model, which gives this header alone and no model outside the chain; empty counts as not sent.
     /// - odinProvider:
     /// only this provider's routes; one that serves nothing of the call answers 503 model_unavailable. Needs the right huginn.route.override; empty counts as not sent.
     /// - odinNoFallback:
@@ -4156,7 +4178,9 @@ public enum HuginnRaw {
     /// the prompt used, as <name>@<version>; the name has the form of a trace id and the version is a number; else it is ignored
     /// - odinTag: from the end of the name to the value.
     /// a tag of the call, which rules, usage and the trace see: at most 8, a name of 1 to 32 of a-z, 0-9 and _, a value of at most 64 characters; more, another name or a longer value is refused with 400 naming the header. One that holds a credential or an email address is left out of usage and trace; a URL is left out of usage, and of a trace below the level content.
-    public static func createEmbedding(over http: any Odin.RawHTTP, odinPolicy p_odinPolicy: Swift.String? = nil, odinModel p_odinModel: Swift.String? = nil, odinProvider p_odinProvider: Swift.String? = nil, odinNoFallback p_odinNoFallback: Swift.String? = nil, odinCache p_odinCache: Swift.String? = nil, odinTrace p_odinTrace: CreateEmbeddingOdinTrace? = nil, odinTraceId p_odinTraceId: Swift.String? = nil, odinParentId p_odinParentId: Swift.String? = nil, odinSessionId p_odinSessionId: Swift.String? = nil, odinPrompt p_odinPrompt: Swift.String? = nil, odinTag p_odinTag: [Swift.String: Swift.String] = [:], body p_body: CreateEmbeddingBody) async throws -> [Swift.String: Odin.JSONValue] {
+    /// - odinRunCeiling:
+    /// credits that the run named by odin-tag-run may cost: the first amount holds, and every later call with that tag is held against it, for the user or for a key without one, until 24 hours after the last. Needs the right huginn.ceiling.run, else 403; without the tag or with another value than a whole number from 1 it is 400. A refusal is 429 ceiling_reached with subject_kind run.
+    public static func createEmbedding(over http: any Odin.RawHTTP, odinPolicy p_odinPolicy: Swift.String? = nil, odinModel p_odinModel: Swift.String? = nil, odinProvider p_odinProvider: Swift.String? = nil, odinNoFallback p_odinNoFallback: Swift.String? = nil, odinCache p_odinCache: Swift.String? = nil, odinTrace p_odinTrace: CreateEmbeddingOdinTrace? = nil, odinTraceId p_odinTraceId: Swift.String? = nil, odinParentId p_odinParentId: Swift.String? = nil, odinSessionId p_odinSessionId: Swift.String? = nil, odinPrompt p_odinPrompt: Swift.String? = nil, odinTag p_odinTag: [Swift.String: Swift.String] = [:], odinRunCeiling p_odinRunCeiling: Swift.Int? = nil, body p_body: CreateEmbeddingBody) async throws -> [Swift.String: Odin.JSONValue] {
         var headers: [Swift.String: Swift.String] = [:]
         if let p_odinPolicy { headers["Odin-Policy"] = p_odinPolicy }
         if let p_odinModel { headers["Odin-Model"] = p_odinModel }
@@ -4169,6 +4193,7 @@ public enum HuginnRaw {
         if let p_odinSessionId { headers["Odin-Session-Id"] = p_odinSessionId }
         if let p_odinPrompt { headers["Odin-Prompt"] = p_odinPrompt }
         for (k, v) in p_odinTag.sorted(by: { $0.key < $1.key }) { headers["Odin-Tag-" + k] = v }
+        if let p_odinRunCeiling { headers["Odin-Run-Ceiling"] = Swift.String(p_odinRunCeiling) }
         var request = Odin.RawRequest(method: "POST", path: "/huginn/v1/embeddings", headers: headers)
         request.body = try Odin.RawBody.json(p_body)
         return try await http.send(request).json(([Swift.String: Odin.JSONValue]).self)
@@ -4178,7 +4203,7 @@ public enum HuginnRaw {
     /// - odinPolicy:
     /// replaces the policy at both levels for this call. Needs the right huginn.route.override; empty counts as not sent.
     /// - odinModel:
-    /// only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override; empty counts as not sent.
+    /// only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override, or huginn.route.same_model, which gives this header alone and no model outside the chain; empty counts as not sent.
     /// - odinProvider:
     /// only this provider's routes; one that serves nothing of the call answers 503 model_unavailable. Needs the right huginn.route.override; empty counts as not sent.
     /// - odinNoFallback:
@@ -4197,7 +4222,9 @@ public enum HuginnRaw {
     /// the prompt used, as <name>@<version>; the name has the form of a trace id and the version is a number; else it is ignored
     /// - odinTag: from the end of the name to the value.
     /// a tag of the call, which rules, usage and the trace see: at most 8, a name of 1 to 32 of a-z, 0-9 and _, a value of at most 64 characters; more, another name or a longer value is refused with 400 naming the header. One that holds a credential or an email address is left out of usage and trace; a URL is left out of usage, and of a trace below the level content.
-    public static func createEmbedding_stream(over http: any Odin.RawHTTP, odinPolicy p_odinPolicy: Swift.String? = nil, odinModel p_odinModel: Swift.String? = nil, odinProvider p_odinProvider: Swift.String? = nil, odinNoFallback p_odinNoFallback: Swift.String? = nil, odinCache p_odinCache: Swift.String? = nil, odinTrace p_odinTrace: CreateEmbeddingOdinTrace? = nil, odinTraceId p_odinTraceId: Swift.String? = nil, odinParentId p_odinParentId: Swift.String? = nil, odinSessionId p_odinSessionId: Swift.String? = nil, odinPrompt p_odinPrompt: Swift.String? = nil, odinTag p_odinTag: [Swift.String: Swift.String] = [:], body p_body: CreateEmbeddingBody) async throws -> Odin.EventStream {
+    /// - odinRunCeiling:
+    /// credits that the run named by odin-tag-run may cost: the first amount holds, and every later call with that tag is held against it, for the user or for a key without one, until 24 hours after the last. Needs the right huginn.ceiling.run, else 403; without the tag or with another value than a whole number from 1 it is 400. A refusal is 429 ceiling_reached with subject_kind run.
+    public static func createEmbedding_stream(over http: any Odin.RawHTTP, odinPolicy p_odinPolicy: Swift.String? = nil, odinModel p_odinModel: Swift.String? = nil, odinProvider p_odinProvider: Swift.String? = nil, odinNoFallback p_odinNoFallback: Swift.String? = nil, odinCache p_odinCache: Swift.String? = nil, odinTrace p_odinTrace: CreateEmbeddingOdinTrace? = nil, odinTraceId p_odinTraceId: Swift.String? = nil, odinParentId p_odinParentId: Swift.String? = nil, odinSessionId p_odinSessionId: Swift.String? = nil, odinPrompt p_odinPrompt: Swift.String? = nil, odinTag p_odinTag: [Swift.String: Swift.String] = [:], odinRunCeiling p_odinRunCeiling: Swift.Int? = nil, body p_body: CreateEmbeddingBody) async throws -> Odin.EventStream {
         var headers: [Swift.String: Swift.String] = [:]
         if let p_odinPolicy { headers["Odin-Policy"] = p_odinPolicy }
         if let p_odinModel { headers["Odin-Model"] = p_odinModel }
@@ -4210,6 +4237,7 @@ public enum HuginnRaw {
         if let p_odinSessionId { headers["Odin-Session-Id"] = p_odinSessionId }
         if let p_odinPrompt { headers["Odin-Prompt"] = p_odinPrompt }
         for (k, v) in p_odinTag.sorted(by: { $0.key < $1.key }) { headers["Odin-Tag-" + k] = v }
+        if let p_odinRunCeiling { headers["Odin-Run-Ceiling"] = Swift.String(p_odinRunCeiling) }
         var request = Odin.RawRequest(method: "POST", path: "/huginn/v1/embeddings", headers: headers)
         request.body = try Odin.RawBody.json(p_body)
         return try await http.events(request)
@@ -4234,9 +4262,11 @@ public enum HuginnRaw {
     }
 
     /// Start a job
-    /// Needs huginn.jobs.write, or a signed-in user. A job passes what a call passes: rate limits, rules, input guards and ceilings; the estimate is held until the job ends. Kind batch (provider anthropic): body {"requests": [{"custom_id", "params"}]} of the Message Batches API. Kind video (provider minimax): body {"content", "resolution", "duration"} of the V2 video API. 400 invalid_request for a kind that no provider runs; 502 upstream_error when the provider refused (nothing is held) or did not say whether it took the job (the job is listed as failed and counted).
-    public static func createJob(over http: any Odin.RawHTTP, body p_body: HuginnRaw.NewJob) async throws -> HuginnRaw.Job {
-        var request = Odin.RawRequest(method: "POST", path: "/huginn/v1/jobs")
+    /// With the header Idempotency-Key the same request from the same caller gives the job of the first, in the state it has now, also when it failed: nothing is held and no provider is asked. Another request under the key is 409 idempotency_conflict. The key holds as long as the job is kept; a request that was refused before a provider took it leaves no job and frees its key, also for a repeat that was answered with that job while it ran. Needs huginn.jobs.write, or a signed-in user. A job passes what a call passes: rate limits, rules, input guards and ceilings; the estimate is held until the job ends. Kind batch (provider anthropic): body {"requests": [{"custom_id", "params"}]} of the Message Batches API. Kind video (provider minimax): body {"content", "resolution", "duration"} of the V2 video API. 400 invalid_request for a kind that no provider runs; 502 upstream_error when the provider refused (nothing is held) or did not say whether it took the job (the job is listed as failed and counted).
+    public static func createJob(over http: any Odin.RawHTTP, idempotencyKey p_idempotencyKey: Swift.String? = nil, body p_body: HuginnRaw.NewJob) async throws -> HuginnRaw.Job {
+        var headers: [Swift.String: Swift.String] = [:]
+        if let p_idempotencyKey { headers["Idempotency-Key"] = p_idempotencyKey }
+        var request = Odin.RawRequest(method: "POST", path: "/huginn/v1/jobs", headers: headers, idempotent: true)
         request.body = try Odin.RawBody.json(p_body)
         return try await http.send(request).json((HuginnRaw.Job).self)
     }
@@ -4254,7 +4284,7 @@ public enum HuginnRaw {
     /// - odinPolicy:
     /// replaces the policy at both levels for this call. Needs the right huginn.route.override; empty counts as not sent.
     /// - odinModel:
-    /// only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override; empty counts as not sent.
+    /// only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override, or huginn.route.same_model, which gives this header alone and no model outside the chain; empty counts as not sent.
     /// - odinProvider:
     /// only this provider's routes; one that serves nothing of the call answers 503 model_unavailable. Needs the right huginn.route.override; empty counts as not sent.
     /// - odinNoFallback:
@@ -4273,7 +4303,9 @@ public enum HuginnRaw {
     /// the prompt used, as <name>@<version>; the name has the form of a trace id and the version is a number; else it is ignored
     /// - odinTag: from the end of the name to the value.
     /// a tag of the call, which rules, usage and the trace see: at most 8, a name of 1 to 32 of a-z, 0-9 and _, a value of at most 64 characters; more, another name or a longer value is refused with 400 naming the header. One that holds a credential or an email address is left out of usage and trace; a URL is left out of usage, and of a trace below the level content.
-    public static func createMessage(over http: any Odin.RawHTTP, odinPolicy p_odinPolicy: Swift.String? = nil, odinModel p_odinModel: Swift.String? = nil, odinProvider p_odinProvider: Swift.String? = nil, odinNoFallback p_odinNoFallback: Swift.String? = nil, odinCache p_odinCache: Swift.String? = nil, odinTrace p_odinTrace: CreateMessageOdinTrace? = nil, odinTraceId p_odinTraceId: Swift.String? = nil, odinParentId p_odinParentId: Swift.String? = nil, odinSessionId p_odinSessionId: Swift.String? = nil, odinPrompt p_odinPrompt: Swift.String? = nil, odinTag p_odinTag: [Swift.String: Swift.String] = [:], body p_body: CreateMessageBody) async throws -> [Swift.String: Odin.JSONValue] {
+    /// - odinRunCeiling:
+    /// credits that the run named by odin-tag-run may cost: the first amount holds, and every later call with that tag is held against it, for the user or for a key without one, until 24 hours after the last. Needs the right huginn.ceiling.run, else 403; without the tag or with another value than a whole number from 1 it is 400. A refusal is 429 ceiling_reached with subject_kind run.
+    public static func createMessage(over http: any Odin.RawHTTP, odinPolicy p_odinPolicy: Swift.String? = nil, odinModel p_odinModel: Swift.String? = nil, odinProvider p_odinProvider: Swift.String? = nil, odinNoFallback p_odinNoFallback: Swift.String? = nil, odinCache p_odinCache: Swift.String? = nil, odinTrace p_odinTrace: CreateMessageOdinTrace? = nil, odinTraceId p_odinTraceId: Swift.String? = nil, odinParentId p_odinParentId: Swift.String? = nil, odinSessionId p_odinSessionId: Swift.String? = nil, odinPrompt p_odinPrompt: Swift.String? = nil, odinTag p_odinTag: [Swift.String: Swift.String] = [:], odinRunCeiling p_odinRunCeiling: Swift.Int? = nil, body p_body: CreateMessageBody) async throws -> [Swift.String: Odin.JSONValue] {
         var headers: [Swift.String: Swift.String] = [:]
         if let p_odinPolicy { headers["Odin-Policy"] = p_odinPolicy }
         if let p_odinModel { headers["Odin-Model"] = p_odinModel }
@@ -4286,6 +4318,7 @@ public enum HuginnRaw {
         if let p_odinSessionId { headers["Odin-Session-Id"] = p_odinSessionId }
         if let p_odinPrompt { headers["Odin-Prompt"] = p_odinPrompt }
         for (k, v) in p_odinTag.sorted(by: { $0.key < $1.key }) { headers["Odin-Tag-" + k] = v }
+        if let p_odinRunCeiling { headers["Odin-Run-Ceiling"] = Swift.String(p_odinRunCeiling) }
         var request = Odin.RawRequest(method: "POST", path: "/huginn/v1/messages", headers: headers)
         request.body = try Odin.RawBody.json(p_body)
         return try await http.send(request).json(([Swift.String: Odin.JSONValue]).self)
@@ -4295,7 +4328,7 @@ public enum HuginnRaw {
     /// - odinPolicy:
     /// replaces the policy at both levels for this call. Needs the right huginn.route.override; empty counts as not sent.
     /// - odinModel:
-    /// only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override; empty counts as not sent.
+    /// only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override, or huginn.route.same_model, which gives this header alone and no model outside the chain; empty counts as not sent.
     /// - odinProvider:
     /// only this provider's routes; one that serves nothing of the call answers 503 model_unavailable. Needs the right huginn.route.override; empty counts as not sent.
     /// - odinNoFallback:
@@ -4314,7 +4347,9 @@ public enum HuginnRaw {
     /// the prompt used, as <name>@<version>; the name has the form of a trace id and the version is a number; else it is ignored
     /// - odinTag: from the end of the name to the value.
     /// a tag of the call, which rules, usage and the trace see: at most 8, a name of 1 to 32 of a-z, 0-9 and _, a value of at most 64 characters; more, another name or a longer value is refused with 400 naming the header. One that holds a credential or an email address is left out of usage and trace; a URL is left out of usage, and of a trace below the level content.
-    public static func createMessage_stream(over http: any Odin.RawHTTP, odinPolicy p_odinPolicy: Swift.String? = nil, odinModel p_odinModel: Swift.String? = nil, odinProvider p_odinProvider: Swift.String? = nil, odinNoFallback p_odinNoFallback: Swift.String? = nil, odinCache p_odinCache: Swift.String? = nil, odinTrace p_odinTrace: CreateMessageOdinTrace? = nil, odinTraceId p_odinTraceId: Swift.String? = nil, odinParentId p_odinParentId: Swift.String? = nil, odinSessionId p_odinSessionId: Swift.String? = nil, odinPrompt p_odinPrompt: Swift.String? = nil, odinTag p_odinTag: [Swift.String: Swift.String] = [:], body p_body: CreateMessageBody) async throws -> Odin.EventStream {
+    /// - odinRunCeiling:
+    /// credits that the run named by odin-tag-run may cost: the first amount holds, and every later call with that tag is held against it, for the user or for a key without one, until 24 hours after the last. Needs the right huginn.ceiling.run, else 403; without the tag or with another value than a whole number from 1 it is 400. A refusal is 429 ceiling_reached with subject_kind run.
+    public static func createMessage_stream(over http: any Odin.RawHTTP, odinPolicy p_odinPolicy: Swift.String? = nil, odinModel p_odinModel: Swift.String? = nil, odinProvider p_odinProvider: Swift.String? = nil, odinNoFallback p_odinNoFallback: Swift.String? = nil, odinCache p_odinCache: Swift.String? = nil, odinTrace p_odinTrace: CreateMessageOdinTrace? = nil, odinTraceId p_odinTraceId: Swift.String? = nil, odinParentId p_odinParentId: Swift.String? = nil, odinSessionId p_odinSessionId: Swift.String? = nil, odinPrompt p_odinPrompt: Swift.String? = nil, odinTag p_odinTag: [Swift.String: Swift.String] = [:], odinRunCeiling p_odinRunCeiling: Swift.Int? = nil, body p_body: CreateMessageBody) async throws -> Odin.EventStream {
         var headers: [Swift.String: Swift.String] = [:]
         if let p_odinPolicy { headers["Odin-Policy"] = p_odinPolicy }
         if let p_odinModel { headers["Odin-Model"] = p_odinModel }
@@ -4327,6 +4362,7 @@ public enum HuginnRaw {
         if let p_odinSessionId { headers["Odin-Session-Id"] = p_odinSessionId }
         if let p_odinPrompt { headers["Odin-Prompt"] = p_odinPrompt }
         for (k, v) in p_odinTag.sorted(by: { $0.key < $1.key }) { headers["Odin-Tag-" + k] = v }
+        if let p_odinRunCeiling { headers["Odin-Run-Ceiling"] = Swift.String(p_odinRunCeiling) }
         var request = Odin.RawRequest(method: "POST", path: "/huginn/v1/messages", headers: headers)
         request.body = try Odin.RawBody.json(p_body)
         return try await http.events(request)
@@ -4381,7 +4417,7 @@ public enum HuginnRaw {
     /// - odinPolicy:
     /// replaces the policy at both levels for this call. Needs the right huginn.route.override; empty counts as not sent.
     /// - odinModel:
-    /// only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override; empty counts as not sent.
+    /// only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override, or huginn.route.same_model, which gives this header alone and no model outside the chain; empty counts as not sent.
     /// - odinProvider:
     /// only this provider's routes; one that serves nothing of the call answers 503 model_unavailable. Needs the right huginn.route.override; empty counts as not sent.
     /// - odinNoFallback:
@@ -4400,7 +4436,9 @@ public enum HuginnRaw {
     /// the prompt used, as <name>@<version>; the name has the form of a trace id and the version is a number; else it is ignored
     /// - odinTag: from the end of the name to the value.
     /// a tag of the call, which rules, usage and the trace see: at most 8, a name of 1 to 32 of a-z, 0-9 and _, a value of at most 64 characters; more, another name or a longer value is refused with 400 naming the header. One that holds a credential or an email address is left out of usage and trace; a URL is left out of usage, and of a trace below the level content.
-    public static func createResponse(over http: any Odin.RawHTTP, odinPolicy p_odinPolicy: Swift.String? = nil, odinModel p_odinModel: Swift.String? = nil, odinProvider p_odinProvider: Swift.String? = nil, odinNoFallback p_odinNoFallback: Swift.String? = nil, odinCache p_odinCache: Swift.String? = nil, odinTrace p_odinTrace: CreateResponseOdinTrace? = nil, odinTraceId p_odinTraceId: Swift.String? = nil, odinParentId p_odinParentId: Swift.String? = nil, odinSessionId p_odinSessionId: Swift.String? = nil, odinPrompt p_odinPrompt: Swift.String? = nil, odinTag p_odinTag: [Swift.String: Swift.String] = [:], body p_body: CreateResponseBody) async throws -> [Swift.String: Odin.JSONValue] {
+    /// - odinRunCeiling:
+    /// credits that the run named by odin-tag-run may cost: the first amount holds, and every later call with that tag is held against it, for the user or for a key without one, until 24 hours after the last. Needs the right huginn.ceiling.run, else 403; without the tag or with another value than a whole number from 1 it is 400. A refusal is 429 ceiling_reached with subject_kind run.
+    public static func createResponse(over http: any Odin.RawHTTP, odinPolicy p_odinPolicy: Swift.String? = nil, odinModel p_odinModel: Swift.String? = nil, odinProvider p_odinProvider: Swift.String? = nil, odinNoFallback p_odinNoFallback: Swift.String? = nil, odinCache p_odinCache: Swift.String? = nil, odinTrace p_odinTrace: CreateResponseOdinTrace? = nil, odinTraceId p_odinTraceId: Swift.String? = nil, odinParentId p_odinParentId: Swift.String? = nil, odinSessionId p_odinSessionId: Swift.String? = nil, odinPrompt p_odinPrompt: Swift.String? = nil, odinTag p_odinTag: [Swift.String: Swift.String] = [:], odinRunCeiling p_odinRunCeiling: Swift.Int? = nil, body p_body: CreateResponseBody) async throws -> [Swift.String: Odin.JSONValue] {
         var headers: [Swift.String: Swift.String] = [:]
         if let p_odinPolicy { headers["Odin-Policy"] = p_odinPolicy }
         if let p_odinModel { headers["Odin-Model"] = p_odinModel }
@@ -4413,6 +4451,7 @@ public enum HuginnRaw {
         if let p_odinSessionId { headers["Odin-Session-Id"] = p_odinSessionId }
         if let p_odinPrompt { headers["Odin-Prompt"] = p_odinPrompt }
         for (k, v) in p_odinTag.sorted(by: { $0.key < $1.key }) { headers["Odin-Tag-" + k] = v }
+        if let p_odinRunCeiling { headers["Odin-Run-Ceiling"] = Swift.String(p_odinRunCeiling) }
         var request = Odin.RawRequest(method: "POST", path: "/huginn/v1/responses", headers: headers)
         request.body = try Odin.RawBody.json(p_body)
         return try await http.send(request).json(([Swift.String: Odin.JSONValue]).self)
@@ -4422,7 +4461,7 @@ public enum HuginnRaw {
     /// - odinPolicy:
     /// replaces the policy at both levels for this call. Needs the right huginn.route.override; empty counts as not sent.
     /// - odinModel:
-    /// only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override; empty counts as not sent.
+    /// only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override, or huginn.route.same_model, which gives this header alone and no model outside the chain; empty counts as not sent.
     /// - odinProvider:
     /// only this provider's routes; one that serves nothing of the call answers 503 model_unavailable. Needs the right huginn.route.override; empty counts as not sent.
     /// - odinNoFallback:
@@ -4441,7 +4480,9 @@ public enum HuginnRaw {
     /// the prompt used, as <name>@<version>; the name has the form of a trace id and the version is a number; else it is ignored
     /// - odinTag: from the end of the name to the value.
     /// a tag of the call, which rules, usage and the trace see: at most 8, a name of 1 to 32 of a-z, 0-9 and _, a value of at most 64 characters; more, another name or a longer value is refused with 400 naming the header. One that holds a credential or an email address is left out of usage and trace; a URL is left out of usage, and of a trace below the level content.
-    public static func createResponse_stream(over http: any Odin.RawHTTP, odinPolicy p_odinPolicy: Swift.String? = nil, odinModel p_odinModel: Swift.String? = nil, odinProvider p_odinProvider: Swift.String? = nil, odinNoFallback p_odinNoFallback: Swift.String? = nil, odinCache p_odinCache: Swift.String? = nil, odinTrace p_odinTrace: CreateResponseOdinTrace? = nil, odinTraceId p_odinTraceId: Swift.String? = nil, odinParentId p_odinParentId: Swift.String? = nil, odinSessionId p_odinSessionId: Swift.String? = nil, odinPrompt p_odinPrompt: Swift.String? = nil, odinTag p_odinTag: [Swift.String: Swift.String] = [:], body p_body: CreateResponseBody) async throws -> Odin.EventStream {
+    /// - odinRunCeiling:
+    /// credits that the run named by odin-tag-run may cost: the first amount holds, and every later call with that tag is held against it, for the user or for a key without one, until 24 hours after the last. Needs the right huginn.ceiling.run, else 403; without the tag or with another value than a whole number from 1 it is 400. A refusal is 429 ceiling_reached with subject_kind run.
+    public static func createResponse_stream(over http: any Odin.RawHTTP, odinPolicy p_odinPolicy: Swift.String? = nil, odinModel p_odinModel: Swift.String? = nil, odinProvider p_odinProvider: Swift.String? = nil, odinNoFallback p_odinNoFallback: Swift.String? = nil, odinCache p_odinCache: Swift.String? = nil, odinTrace p_odinTrace: CreateResponseOdinTrace? = nil, odinTraceId p_odinTraceId: Swift.String? = nil, odinParentId p_odinParentId: Swift.String? = nil, odinSessionId p_odinSessionId: Swift.String? = nil, odinPrompt p_odinPrompt: Swift.String? = nil, odinTag p_odinTag: [Swift.String: Swift.String] = [:], odinRunCeiling p_odinRunCeiling: Swift.Int? = nil, body p_body: CreateResponseBody) async throws -> Odin.EventStream {
         var headers: [Swift.String: Swift.String] = [:]
         if let p_odinPolicy { headers["Odin-Policy"] = p_odinPolicy }
         if let p_odinModel { headers["Odin-Model"] = p_odinModel }
@@ -4454,6 +4495,7 @@ public enum HuginnRaw {
         if let p_odinSessionId { headers["Odin-Session-Id"] = p_odinSessionId }
         if let p_odinPrompt { headers["Odin-Prompt"] = p_odinPrompt }
         for (k, v) in p_odinTag.sorted(by: { $0.key < $1.key }) { headers["Odin-Tag-" + k] = v }
+        if let p_odinRunCeiling { headers["Odin-Run-Ceiling"] = Swift.String(p_odinRunCeiling) }
         var request = Odin.RawRequest(method: "POST", path: "/huginn/v1/responses", headers: headers)
         request.body = try Odin.RawBody.json(p_body)
         return try await http.events(request)

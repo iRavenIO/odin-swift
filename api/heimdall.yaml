@@ -367,9 +367,7 @@
         "description": "The token of another application needs the scope openid.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "responses": {
@@ -587,13 +585,13 @@
           "403": {
             "$ref": "#/components/responses/Error"
           },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
           "429": {
             "$ref": "#/components/responses/Error"
           },
           "503": {
-            "$ref": "#/components/responses/Error"
-          },
-          "404": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -746,22 +744,22 @@
           "400": {
             "$ref": "#/components/responses/Error"
           },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/Error"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error"
-          },
           "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
             "$ref": "#/components/responses/Error"
           },
           "409": {
             "$ref": "#/components/responses/Error"
           },
           "410": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -814,16 +812,10 @@
           "400": {
             "$ref": "#/components/responses/Error"
           },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/Error"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error"
-          },
           "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
             "$ref": "#/components/responses/Error"
           },
           "404": {
@@ -833,6 +825,12 @@
             "$ref": "#/components/responses/Error"
           },
           "410": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -886,22 +884,22 @@
           "400": {
             "$ref": "#/components/responses/Error"
           },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/Error"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error"
-          },
           "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
             "$ref": "#/components/responses/Error"
           },
           "409": {
             "$ref": "#/components/responses/Error"
           },
           "410": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -970,16 +968,16 @@
           "403": {
             "$ref": "#/components/responses/Error"
           },
-          "429": {
-            "$ref": "#/components/responses/Error"
-          },
-          "503": {
-            "$ref": "#/components/responses/Error"
-          },
           "409": {
             "$ref": "#/components/responses/Error"
           },
           "410": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -1034,19 +1032,19 @@
           "400": {
             "$ref": "#/components/responses/Error"
           },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
           "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
             "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error"
           },
           "503": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "409": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -1188,6 +1186,9 @@
           "400": {
             "$ref": "#/components/responses/Error"
           },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
           "403": {
             "$ref": "#/components/responses/Error"
           },
@@ -1195,9 +1196,6 @@
             "$ref": "#/components/responses/Error"
           },
           "503": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -1290,9 +1288,7 @@
         "summary": "The members, newest first.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -1425,9 +1421,7 @@
         "summary": "Who an active member is. For any person signed in to a first-party page; no key and no application.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -1492,9 +1486,7 @@
         "summary": "Give a user a role or change it. Never the role owner. A lowered role ends the sessions.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -1638,9 +1630,7 @@
         "summary": "Remove a member and end the sessions. The owner cannot be removed.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -1700,9 +1690,7 @@
         "summary": "The owner, after a sign-in less than 10 minutes old, hands the role on and becomes admin.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -1770,9 +1758,7 @@
         "summary": "The invitations, newest first. No token is ever listed.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -1871,9 +1857,7 @@
         "summary": "Invite an address. The link with the token is mailed, once.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -1988,9 +1972,7 @@
         "summary": "Withdraw an invitation.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -2028,9 +2010,7 @@
         "summary": "The keys, newest first. No key's string is ever listed. A signed-in member with heimdall.keys.read.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -2092,6 +2072,13 @@
                               "string",
                               "null"
                             ]
+                          },
+                          "client": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "The key client the key belongs to. It is no client that signs people in."
                           },
                           "scopes": {
                             "type": "array",
@@ -2156,12 +2143,10 @@
       },
       "post": {
         "operationId": "createKey",
-        "summary": "Make a key of the installation. A signed-in member with heimdall.keys.write who holds every scope asked for.",
+        "summary": "Make a key of the installation. A signed-in member with heimdall.keys.write who holds every scope asked for. brokkr.offer needs act_for_user beside it.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "requestBody": {
@@ -2189,6 +2174,22 @@
                   "expires_at": {
                     "type": "string",
                     "format": "date-time"
+                  },
+                  "client": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "minProperties": 1,
+                    "maxProperties": 1,
+                    "description": "The key client the key belongs to for life: a new one by name, or one that is there by id. A key that joins one reaches everything that belongs to it in every service, so only an owner or an administrator may give an id. A name that is taken is refused.",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string",
+                        "maxLength": 100
+                      }
+                    }
                   }
                 }
               }
@@ -2217,6 +2218,13 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "client": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The key client the key belongs to. It is no client that signs people in."
                     },
                     "scopes": {
                       "type": "array",
@@ -2274,15 +2282,151 @@
         }
       }
     },
+    "/heimdall/v1/key-scopes": {
+      "get": {
+        "operationId": "listKeyScopes",
+        "summary": "Every scope a key of the installation may hold, by name, with the roles that may give it. A signed-in member with heimdall.keys.read.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The scopes. A key with a strong one decides over access by group and attribute in every product, like an administrator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "scopes"
+                  ],
+                  "properties": {
+                    "scopes": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/KeyScope"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/heimdall/v1/key-clients": {
+      "get": {
+        "operationId": "listKeyClients",
+        "summary": "What installation keys belong to, by name, each with the number of its keys that work. These are no clients that sign people in. A signed-in member with heimdall.keys.read.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The key clients.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "key_clients"
+                  ],
+                  "properties": {
+                    "key_clients": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/KeyClient"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/heimdall/v1/key-clients/{id}": {
+      "delete": {
+        "operationId": "removeKeyClient",
+        "summary": "Remove a key client that has no key that works. Its id is never used again. An owner or an administrator.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "It is removed, now or before."
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/heimdall/v1/keys/{id}": {
       "get": {
         "operationId": "getKey",
         "summary": "One key, of the installation or of a user, revoked or not. Its string is never given. A signed-in member with heimdall.keys.read.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -2317,6 +2461,13 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "client": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The key client the key belongs to. It is no client that signs people in."
                     },
                     "scopes": {
                       "type": "array",
@@ -2375,9 +2526,7 @@
         "summary": "Revoke a key. Safe to repeat. A signed-in member with heimdall.keys.write.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -2732,15 +2881,79 @@
         }
       }
     },
+    "/heimdall/v1/signin/new-password": {
+      "post": {
+        "operationId": "chooseNewPassword",
+        "summary": "Choose a password in place of one that somebody else set, and go on with the sign-in.",
+        "description": "A refused password is 400 with the details field, min, max and reason: password_rules, or same_password for the one that was given.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "transaction",
+                  "password"
+                ],
+                "properties": {
+                  "transaction": {
+                    "type": "string"
+                  },
+                  "transaction_secret": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transaction"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "410": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/heimdall/v1/me/passkeys": {
       "get": {
         "operationId": "listPasskeys",
         "summary": "The signed-in user's passkeys.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "responses": {
@@ -2778,9 +2991,7 @@
         "summary": "Add a passkey.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "requestBody": {
@@ -2847,9 +3058,7 @@
         "summary": "WebAuthn creation options.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "requestBody": {
@@ -2880,13 +3089,13 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
           "401": {
             "$ref": "#/components/responses/Error"
           },
           "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "400": {
             "$ref": "#/components/responses/Error"
           },
           "429": {
@@ -2904,9 +3113,7 @@
         "summary": "Remove a passkey, unless it is the last way to sign in.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -2963,15 +3170,116 @@
         }
       }
     },
+    "/heimdall/v1/me/proof": {
+      "get": {
+        "operationId": "showProof",
+        "summary": "When the person last proved who they are, and what they can prove it with again.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Null when it is not known. password and code are for the call below. passkey and email_code are for a new sign-in with prompt=login. link_by_mail is POST /heimdall/v1/password/forgot, which sets a password to prove with. link_by_command is the same link, made by whoever runs the installation. With a time-based code only code and passkey are named. The act that was refused is sent again with a new Idempotency-Key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "proven_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time"
+                    },
+                    "ways": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "password",
+                          "code",
+                          "passkey",
+                          "email_code",
+                          "link_by_mail",
+                          "link_by_command"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "prove",
+        "summary": "The signed-in person proves again who they are, with one of the two; with the code or a recovery code where the account has one. It begins no session.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "password": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Done. It stands for 10 minutes."
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/heimdall/v1/me/totp": {
       "post": {
         "operationId": "newTOTP",
         "summary": "A new secret for a time-based code. Shown once.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "responses": {
@@ -3025,9 +3333,7 @@
         "summary": "Remove the time-based code, with a code or right after a sign-in.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "requestBody": {
@@ -3080,9 +3386,7 @@
         "summary": "Confirm the secret. Answers the recovery codes, once.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "requestBody": {
@@ -3151,9 +3455,7 @@
       "get": {
         "operationId": "toProvider",
         "summary": "Send the browser that began a sign-in to an outside provider.",
-        "security": [
-
-        ],
+        "security": [],
         "parameters": [
           {
             "name": "provider",
@@ -3207,9 +3509,7 @@
       "get": {
         "operationId": "fromProvider",
         "summary": "The provider's return. Only the browser that began the sign-in can use it.",
-        "security": [
-
-        ],
+        "security": [],
         "parameters": [
           {
             "name": "state",
@@ -3259,9 +3559,7 @@
       "post": {
         "operationId": "providerForm",
         "summary": "The provider's return as a form post (Apple). The browser is sent on to the same address.",
-        "security": [
-
-        ],
+        "security": [],
         "requestBody": {
           "required": true,
           "content": {
@@ -3311,9 +3609,7 @@
         "summary": "The outside sign-in providers. No secret is ever listed.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "responses": {
@@ -3396,9 +3692,7 @@
         "summary": "Add an outside sign-in provider, at most 20.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "requestBody": {
@@ -3537,9 +3831,7 @@
         "summary": "Change a provider. Its kind and issuer stay.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -3689,9 +3981,7 @@
         "summary": "Remove a provider. Its identities stay, unusable.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -3735,9 +4025,7 @@
         "summary": "Fetch the discovery document and the keys.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -3799,9 +4087,7 @@
         "summary": "The caller's own account.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "responses": {
@@ -3856,8 +4142,7 @@
                     },
                     "attributes": {
                       "type": "object",
-                      "additionalProperties": {
-                      }
+                      "additionalProperties": {}
                     },
                     "has_password": {
                       "type": "boolean"
@@ -3892,9 +4177,7 @@
         "summary": "Change the display name and the language.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "requestBody": {
@@ -3963,8 +4246,7 @@
                     },
                     "attributes": {
                       "type": "object",
-                      "additionalProperties": {
-                      }
+                      "additionalProperties": {}
                     },
                     "has_password": {
                       "type": "boolean"
@@ -3980,13 +4262,13 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
           "401": {
             "$ref": "#/components/responses/Error"
           },
           "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "400": {
             "$ref": "#/components/responses/Error"
           },
           "429": {
@@ -4002,9 +4284,7 @@
         "summary": "Delete the account. Needs the password or a recent sign-in; the owner is refused.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "requestBody": {
@@ -4026,13 +4306,13 @@
           "204": {
             "description": "Done."
           },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
           "401": {
             "$ref": "#/components/responses/Error"
           },
           "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "400": {
             "$ref": "#/components/responses/Error"
           },
           "429": {
@@ -4050,9 +4330,7 @@
         "summary": "Change or set the password, and end every other session.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "requestBody": {
@@ -4080,13 +4358,13 @@
           "204": {
             "description": "Done."
           },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
           "401": {
             "$ref": "#/components/responses/Error"
           },
           "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "400": {
             "$ref": "#/components/responses/Error"
           },
           "429": {
@@ -4104,9 +4382,7 @@
         "summary": "Mail a link to a new address. Needs the password or a recent sign-in.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "requestBody": {
@@ -4134,13 +4410,13 @@
           "204": {
             "description": "Done."
           },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
           "401": {
             "$ref": "#/components/responses/Error"
           },
           "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "400": {
             "$ref": "#/components/responses/Error"
           },
           "429": {
@@ -4158,9 +4434,7 @@
         "summary": "The caller's identities at outside providers.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "responses": {
@@ -4248,9 +4522,7 @@
         "description": "Needs a sign-in not older than 10 minutes. The answer sets the cookie __Host-odin_txn, so a page asks for it with its own cookies and then sends this same browser to url. The provider sends the browser back, and it ends at <base>/account/security, with refused=<code> when nothing was linked: identity_taken (it belongs to another account), domain_not_allowed, forbidden (the person said no), transaction_expired or provider_unavailable.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "requestBody": {
@@ -4317,9 +4589,7 @@
         "summary": "Unlink a provider, unless it is the last way to sign in.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -4351,13 +4621,13 @@
           "204": {
             "description": "Done."
           },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
           "401": {
             "$ref": "#/components/responses/Error"
           },
           "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "400": {
             "$ref": "#/components/responses/Error"
           },
           "404": {
@@ -4381,9 +4651,7 @@
         "summary": "The caller's sessions.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "responses": {
@@ -4452,9 +4720,7 @@
         "summary": "End every session but this one.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "responses": {
@@ -4482,9 +4748,7 @@
         "summary": "End one of the caller's own sessions.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -4522,9 +4786,7 @@
         "summary": "The caller's own keys.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "responses": {
@@ -4554,6 +4816,13 @@
                               "string",
                               "null"
                             ]
+                          },
+                          "client": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "The key client the key belongs to. It is no client that signs people in."
                           },
                           "scopes": {
                             "type": "array",
@@ -4621,9 +4890,7 @@
         "summary": "Make a key that acts as the caller. Needs a recent sign-in.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "requestBody": {
@@ -4644,7 +4911,7 @@
                     "items": {
                       "type": "string"
                     },
-                    "description": "of huginn.call, muninn.user and saga.ingest; huginn.call when left out. saga.ingest sends records of calls and reads nothing; no application may have it"
+                    "description": "of huginn.call, muninn.user, forseti.effective, brokkr.index, brokkr.offer, saga.ingest and vor.send; huginn.call when left out. brokkr.offer offers a version at Brokkr and is refused with 403 to a user who may not publish there; no application may have it. forseti.effective reads the policy that holds for the user, brokkr.index the skills that are shared with them. saga.ingest sends records of calls, vor.send the records of a device, and neither reads content; no application may have these two. Also the scopes that the deployment declares for such keys"
                   },
                   "expires_at": {
                     "type": "string"
@@ -4676,6 +4943,13 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "client": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The key client the key belongs to. It is no client that signs people in."
                     },
                     "scopes": {
                       "type": "array",
@@ -4715,13 +4989,13 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
           "401": {
             "$ref": "#/components/responses/Error"
           },
           "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "400": {
             "$ref": "#/components/responses/Error"
           },
           "429": {
@@ -4739,9 +5013,7 @@
         "summary": "Revoke one of the caller's own keys.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -4782,9 +5054,7 @@
         "summary": "Everything held about the caller, as one document.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "responses": {
@@ -4797,8 +5067,7 @@
                   "properties": {
                     "user": {
                       "type": "object",
-                      "additionalProperties": {
-                      }
+                      "additionalProperties": {}
                     },
                     "identities": {
                       "type": "array",
@@ -4836,8 +5105,7 @@
                     },
                     "attributes": {
                       "type": "object",
-                      "additionalProperties": {
-                      }
+                      "additionalProperties": {}
                     }
                   }
                 }
@@ -4865,9 +5133,7 @@
         "summary": "Users, the newest first. Also attr.<name>=<value>. The deleted only with status=deleted.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -4966,12 +5232,10 @@
       },
       "post": {
         "operationId": "addUser",
-        "summary": "Make an account. Without a password a link to set one is mailed. Attributes and groups also need users.write.",
+        "summary": "Make an account. Without a password a link to set one is mailed. Attributes and groups also need users.write. brokkr_publish is written by a signed-in person only, never by a key, and by a manager only with the right for it.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "requestBody": {
@@ -5050,9 +5314,7 @@
         "summary": "One user.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -5098,12 +5360,10 @@
       },
       "patch": {
         "operationId": "changeUser",
-        "summary": "Change a user over a version. Suspending ends every sign-in and stops the keys.",
+        "summary": "Change a user over a version. Suspending ends every sign-in and stops the keys. brokkr_publish is written by a signed-in person only, never by a key, and by a manager only with the right for it.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -5201,9 +5461,7 @@
         "summary": "Delete an account, as deleteMe does. revoke_keys names installation keys the user made (needs keys.write).",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -5266,9 +5524,7 @@
         "summary": "Where the user is signed in.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -5371,9 +5627,7 @@
         "summary": "Sign the user out everywhere.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -5417,9 +5671,7 @@
         "summary": "The keys of the user. No secret is shown.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -5489,9 +5741,7 @@
         "summary": "Revoke a key of the user.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -5543,9 +5793,7 @@
         "summary": "Installation keys the person made, not revoked, those that act for users marked. A signed-in user with keys.read.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -5621,9 +5869,7 @@
         "summary": "The attributes of a user that the deployment describes, for a page that shows them.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "responses": {
@@ -5692,9 +5938,7 @@
         "summary": "Every group with the number of its members.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "responses": {
@@ -5745,9 +5989,7 @@
         "summary": "Make a group. At most 1000.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "requestBody": {
@@ -5805,9 +6047,7 @@
         "summary": "Rename a group.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -5876,9 +6116,7 @@
         "summary": "Delete a group and its memberships.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -5922,9 +6160,7 @@
         "summary": "Every client. No secret is shown.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "responses": {
@@ -5969,9 +6205,7 @@
         "summary": "Register a client. A confidential one gets its secret in this answer only.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "requestBody": {
@@ -6029,18 +6263,10 @@
                   "scopes": {
                     "type": "array",
                     "items": {
-                      "type": "string",
-                      "enum": [
-                        "openid",
-                        "email",
-                        "profile",
-                        "offline_access",
-                        "huginn.call",
-                        "muninn.user"
-                      ]
+                      "type": "string"
                     },
                     "minItems": 1,
-                    "description": "What the application may ask for. Holds openid."
+                    "description": "What the application may ask for: openid, email, profile, offline_access, huginn.call, muninn.user, forseti.effective, brokkr.index, and the scopes that the deployment declares for applications. Holds openid."
                   }
                 }
               }
@@ -6082,9 +6308,7 @@
         "summary": "Change a client over a version. enabled false ends its sessions and consents. A first-party or tool client is refused. A client marked own_app is changed by the owner only, and taking the mark off ends its sessions. A client made confidential gets a secret in this answer.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -6156,18 +6380,10 @@
                   "scopes": {
                     "type": "array",
                     "items": {
-                      "type": "string",
-                      "enum": [
-                        "openid",
-                        "email",
-                        "profile",
-                        "offline_access",
-                        "huginn.call",
-                        "muninn.user"
-                      ]
+                      "type": "string"
                     },
                     "minItems": 1,
-                    "description": "What the application may ask for. Holds openid."
+                    "description": "What the application may ask for: openid, email, profile, offline_access, huginn.call, muninn.user, forseti.effective, brokkr.index, and the scopes that the deployment declares for applications. Holds openid."
                   }
                 }
               }
@@ -6213,9 +6429,7 @@
         "summary": "Delete a client with its sessions and consents. 409 in_use for a first-party or tool client.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -6259,9 +6473,7 @@
         "summary": "Replace the secret of a confidential client. The new one is in this answer only.",
         "security": [
           {
-            "bearer": [
-
-            ]
+            "bearer": []
           }
         ],
         "parameters": [
@@ -6354,8 +6566,7 @@
               },
               "details": {
                 "type": "object",
-                "additionalProperties": {
-                }
+                "additionalProperties": {}
               }
             }
           }
@@ -6455,6 +6666,7 @@
       },
       "Transaction": {
         "type": "object",
+        "description": "After a lost answer do not send the step again. Read the transaction, a browser with GET /heimdall/v1/signin/transaction/{id} and a program with POST /heimdall/v1/signin/transaction and its secret, and go on from the state it names. When that answers transaction_expired, as it does after signin/finish, begin a new sign-in.",
         "required": [
           "transaction",
           "mode",
@@ -6471,6 +6683,13 @@
               "type": "string"
             },
             "description": "What the application asks; empty in mode direct."
+          },
+          "scope_texts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "What a scope allows, in one English sentence of plain text that a page escapes, by scope. Only for scopes that the deployment declares."
           },
           "transaction": {
             "type": "string"
@@ -6491,10 +6710,12 @@
             "enum": [
               "first_factor",
               "second_factor",
+              "new_password",
               "verify_email",
               "consent",
               "ready"
-            ]
+            ],
+            "description": "new_password: the password that passed was set by somebody else. signin/new-password takes the person's own."
           },
           "ways": {
             "type": "object",
@@ -6711,6 +6932,7 @@
             "additionalProperties": false,
             "required": [
               "password",
+              "password_given",
               "passkeys",
               "providers",
               "totp"
@@ -6718,6 +6940,10 @@
             "properties": {
               "password": {
                 "type": "boolean"
+              },
+              "password_given": {
+                "type": "boolean",
+                "description": "Somebody else set the password, and it still waits for its first use."
               },
               "passkeys": {
                 "type": "integer"
@@ -6838,6 +7064,66 @@
           }
         }
       },
+      "KeyScope": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scope",
+          "roles",
+          "strong",
+          "source"
+        ],
+        "properties": {
+          "scope": {
+            "type": "string"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "strong": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "code",
+              "file"
+            ],
+            "description": "file: declared by the deployment"
+          }
+        }
+      },
+      "KeyClient": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "created_by",
+          "created_at",
+          "live_keys"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "created_by": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "live_keys": {
+            "type": "integer"
+          }
+        }
+      },
       "Key": {
         "type": "object",
         "additionalProperties": false,
@@ -6846,6 +7132,7 @@
           "name",
           "hint",
           "owner_user",
+          "client",
           "scopes",
           "expires_at",
           "created_by",
@@ -6868,6 +7155,13 @@
               "string",
               "null"
             ]
+          },
+          "client": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The key client the key belongs to. It is no client that signs people in."
           },
           "scopes": {
             "type": "array",

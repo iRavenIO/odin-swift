@@ -137,7 +137,7 @@ private func json(_ value: Any) -> NSObject? {
     @Test func everyOperationHasOneFunctionAndEveryFunctionAnOperation() {
         let made = Set(rawCalls.map { "\($0.product).\($0.id)" })
         #expect(made == Set(operations.keys))
-        #expect(made.count == 87 - 5 + 77 + 68 + 30 + 82)
+        #expect(made.count == 93 - 5 + 77 + 68 + 31 + 82)
         for (name, operation) in operations {
             let types = operation.answers.compactMap(\.type)
             let stream = types.contains { $0 != "application/json" && $0 != "text/event-stream" } || (types.contains("text/event-stream") && types.contains("application/json"))

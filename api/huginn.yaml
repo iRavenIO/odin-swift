@@ -1076,6 +1076,16 @@
               }
             }
           },
+          "400": {
+            "description": "invalid_request (details.field); catalogue_invalid (details.rule, details.ids)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "401": {
             "description": "unauthenticated, invalid_token",
             "content": {
@@ -1098,16 +1108,6 @@
           },
           "503": {
             "description": "cache_unavailable, meter_unavailable, store_unavailable (details.store), queue_unavailable, key_service_unavailable, model_unavailable (with Retry-After when a provider's limits a minute leave no candidate), price_missing",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "invalid_request (details.field); catalogue_invalid (details.rule, details.ids)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1585,6 +1585,16 @@
               }
             }
           },
+          "400": {
+            "description": "invalid_request (details.field); catalogue_invalid (details.rule, details.ids)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "401": {
             "description": "unauthenticated, invalid_token",
             "content": {
@@ -1607,16 +1617,6 @@
           },
           "503": {
             "description": "cache_unavailable, meter_unavailable, store_unavailable (details.store), queue_unavailable, key_service_unavailable, model_unavailable (with Retry-After when a provider's limits a minute leave no candidate), price_missing",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "invalid_request (details.field); catalogue_invalid (details.rule, details.ids)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2020,8 +2020,7 @@
                   "policy": {
                     "type": "string"
                   },
-                  "visible_to": {
-                  },
+                  "visible_to": {},
                   "cache_enabled": {
                     "type": "boolean"
                   },
@@ -2315,8 +2314,7 @@
                   "policy": {
                     "type": "string"
                   },
-                  "visible_to": {
-                  },
+                  "visible_to": {},
                   "cache_enabled": {
                     "type": "boolean"
                   },
@@ -2581,8 +2579,7 @@
                             "exists"
                           ]
                         },
-                        "value": {
-                        }
+                        "value": {}
                       }
                     }
                   },
@@ -2817,8 +2814,7 @@
                             "exists"
                           ]
                         },
-                        "value": {
-                        }
+                        "value": {}
                       }
                     }
                   },
@@ -3170,7 +3166,7 @@
                       "type": "string",
                       "maxLength": 256
                     },
-                    "description": "only those that decide something: accept, content-type, anthropic-version, anthropic-beta, openai-beta, odin-policy, odin-model, odin-provider, odin-no-fallback, odin-cache. Any other is refused, so that no credential is written here."
+                    "description": "only those that decide something: accept, content-type, anthropic-version, anthropic-beta, openai-beta, odin-policy, odin-model, odin-provider, odin-no-fallback, odin-cache, odin-run-ceiling. Any other is refused, so that no credential is written here."
                   },
                   "tags": {
                     "type": "object",
@@ -3379,8 +3375,7 @@
                                 "exists"
                               ]
                             },
-                            "value": {
-                            }
+                            "value": {}
                           }
                         }
                       },
@@ -6974,7 +6969,19 @@
     "/huginn/v1/jobs": {
       "post": {
         "summary": "Start a job",
-        "description": "Needs huginn.jobs.write, or a signed-in user. A job passes what a call passes: rate limits, rules, input guards and ceilings; the estimate is held until the job ends. Kind batch (provider anthropic): body {\"requests\": [{\"custom_id\", \"params\"}]} of the Message Batches API. Kind video (provider minimax): body {\"content\", \"resolution\", \"duration\"} of the V2 video API. 400 invalid_request for a kind that no provider runs; 502 upstream_error when the provider refused (nothing is held) or did not say whether it took the job (the job is listed as failed and counted).",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "description": "With the header Idempotency-Key the same request from the same caller gives the job of the first, in the state it has now, also when it failed: nothing is held and no provider is asked. Another request under the key is 409 idempotency_conflict. The key holds as long as the job is kept; a request that was refused before a provider took it leaves no job and frees its key, also for a repeat that was answered with that job while it ran. Needs huginn.jobs.write, or a signed-in user. A job passes what a call passes: rate limits, rules, input guards and ceilings; the estimate is held until the job ends. Kind batch (provider anthropic): body {\"requests\": [{\"custom_id\", \"params\"}]} of the Message Batches API. Kind video (provider minimax): body {\"content\", \"resolution\", \"duration\"} of the V2 video API. 400 invalid_request for a kind that no provider runs; 502 upstream_error when the provider refused (nothing is held) or did not say whether it took the job (the job is listed as failed and counted).",
         "requestBody": {
           "required": true,
           "content": {
@@ -7530,7 +7537,7 @@
             "name": "Odin-Model",
             "in": "header",
             "required": false,
-            "description": "only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override; empty counts as not sent.",
+            "description": "only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override, or huginn.route.same_model, which gives this header alone and no model outside the chain; empty counts as not sent.",
             "schema": {
               "type": "string"
             }
@@ -7623,6 +7630,17 @@
               "type": "string",
               "maxLength": 64
             }
+          },
+          {
+            "name": "Odin-Run-Ceiling",
+            "in": "header",
+            "required": false,
+            "description": "credits that the run named by odin-tag-run may cost: the first amount holds, and every later call with that tag is held against it, for the user or for a key without one, until 24 hours after the last. Needs the right huginn.ceiling.run, else 403; without the tag or with another value than a whole number from 1 it is 400. A refusal is 429 ceiling_reached with subject_kind run.",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
           }
         ],
         "requestBody": {
@@ -7650,8 +7668,7 @@
                     "type": "integer",
                     "format": "int64"
                   },
-                  "messages": {
-                  },
+                  "messages": {},
                   "stream_options": {
                     "type": "object",
                     "properties": {
@@ -7833,7 +7850,7 @@
             "name": "Odin-Model",
             "in": "header",
             "required": false,
-            "description": "only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override; empty counts as not sent.",
+            "description": "only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override, or huginn.route.same_model, which gives this header alone and no model outside the chain; empty counts as not sent.",
             "schema": {
               "type": "string"
             }
@@ -7926,6 +7943,17 @@
               "type": "string",
               "maxLength": 64
             }
+          },
+          {
+            "name": "Odin-Run-Ceiling",
+            "in": "header",
+            "required": false,
+            "description": "credits that the run named by odin-tag-run may cost: the first amount holds, and every later call with that tag is held against it, for the user or for a key without one, until 24 hours after the last. Needs the right huginn.ceiling.run, else 403; without the tag or with another value than a whole number from 1 it is 400. A refusal is 429 ceiling_reached with subject_kind run.",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
           }
         ],
         "requestBody": {
@@ -7948,10 +7976,8 @@
                   "background": {
                     "type": "boolean"
                   },
-                  "input": {
-                  },
-                  "instructions": {
-                  }
+                  "input": {},
+                  "instructions": {}
                 },
                 "additionalProperties": true,
                 "required": [
@@ -8124,7 +8150,7 @@
             "name": "Odin-Model",
             "in": "header",
             "required": false,
-            "description": "only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override; empty counts as not sent.",
+            "description": "only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override, or huginn.route.same_model, which gives this header alone and no model outside the chain; empty counts as not sent.",
             "schema": {
               "type": "string"
             }
@@ -8217,6 +8243,17 @@
               "type": "string",
               "maxLength": 64
             }
+          },
+          {
+            "name": "Odin-Run-Ceiling",
+            "in": "header",
+            "required": false,
+            "description": "credits that the run named by odin-tag-run may cost: the first amount holds, and every later call with that tag is held against it, for the user or for a key without one, until 24 hours after the last. Needs the right huginn.ceiling.run, else 403; without the tag or with another value than a whole number from 1 it is 400. A refusal is 429 ceiling_reached with subject_kind run.",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
           }
         ],
         "requestBody": {
@@ -8236,10 +8273,8 @@
                     "type": "integer",
                     "format": "int64"
                   },
-                  "messages": {
-                  },
-                  "system": {
-                  }
+                  "messages": {},
+                  "system": {}
                 },
                 "additionalProperties": true,
                 "required": [
@@ -8412,7 +8447,7 @@
             "name": "Odin-Model",
             "in": "header",
             "required": false,
-            "description": "only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override; empty counts as not sent.",
+            "description": "only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override, or huginn.route.same_model, which gives this header alone and no model outside the chain; empty counts as not sent.",
             "schema": {
               "type": "string"
             }
@@ -8505,6 +8540,17 @@
               "type": "string",
               "maxLength": 64
             }
+          },
+          {
+            "name": "Odin-Run-Ceiling",
+            "in": "header",
+            "required": false,
+            "description": "credits that the run named by odin-tag-run may cost: the first amount holds, and every later call with that tag is held against it, for the user or for a key without one, until 24 hours after the last. Needs the right huginn.ceiling.run, else 403; without the tag or with another value than a whole number from 1 it is 400. A refusal is 429 ceiling_reached with subject_kind run.",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
           }
         ],
         "requestBody": {
@@ -8517,8 +8563,7 @@
                   "model": {
                     "type": "string"
                   },
-                  "input": {
-                  }
+                  "input": {}
                 },
                 "additionalProperties": true,
                 "required": [
@@ -8707,7 +8752,7 @@
             "name": "Odin-Model",
             "in": "header",
             "required": false,
-            "description": "only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override; empty counts as not sent.",
+            "description": "only this model of the name's chain, by its slug; any enabled model with the right huginn.route.any_model, else 403 for a slug outside the chain. Needs the right huginn.route.override, or huginn.route.same_model, which gives this header alone and no model outside the chain; empty counts as not sent.",
             "schema": {
               "type": "string"
             }
@@ -8799,6 +8844,17 @@
             "schema": {
               "type": "string",
               "maxLength": 64
+            }
+          },
+          {
+            "name": "Odin-Run-Ceiling",
+            "in": "header",
+            "required": false,
+            "description": "credits that the run named by odin-tag-run may cost: the first amount holds, and every later call with that tag is held against it, for the user or for a key without one, until 24 hours after the last. Needs the right huginn.ceiling.run, else 403; without the tag or with another value than a whole number from 1 it is 400. A refusal is 429 ceiling_reached with subject_kind run.",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
             }
           }
         ],
@@ -9030,9 +9086,7 @@
   },
   "security": [
     {
-      "bearer": [
-
-      ]
+      "bearer": []
     }
   ],
   "components": {
@@ -9724,19 +9778,21 @@
                     "group",
                     "user",
                     "key",
-                    "provider"
+                    "provider",
+                    "run"
                   ]
                 },
                 "subject_id": {
                   "type": "string",
-                  "description": "empty for the installation, for a group, and for a user or a key that the request does not name"
+                  "description": "empty for the installation, for a group, for a run, and for a user or a key that the request does not name"
                 },
                 "window": {
                   "type": "string",
                   "enum": [
                     "day",
                     "week",
-                    "month"
+                    "month",
+                    "run"
                   ]
                 },
                 "limit_credits": {
@@ -10105,8 +10161,7 @@
                     "exists"
                   ]
                 },
-                "value": {
-                }
+                "value": {}
               }
             }
           },
@@ -10254,8 +10309,7 @@
           "request_id": {
             "type": "string"
           },
-          "details": {
-          },
+          "details": {},
           "param": {
             "type": [
               "string",
@@ -10673,8 +10727,7 @@
           "policy": {
             "type": "string"
           },
-          "visible_to": {
-          },
+          "visible_to": {},
           "cache_enabled": {
             "type": "boolean"
           },
@@ -11372,6 +11425,17 @@
           },
           "owned_by": {
             "type": "string"
+          },
+          "doors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "the doors that at least one enabled model of the name serves, those of its first model first, in their order"
+          },
+          "models": {
+            "type": "integer",
+            "description": "how many enabled models the name has"
           }
         },
         "additionalProperties": false,
@@ -11379,7 +11443,9 @@
           "id",
           "object",
           "created",
-          "owned_by"
+          "owned_by",
+          "doors",
+          "models"
         ]
       }
     }

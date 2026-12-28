@@ -12,10 +12,10 @@ It runs on iOS 17 and macOS 14 or later and needs nothing besides the system.
 
 ## Install
 
-You need Swift 6 and the address of an Odin installation, version 0.6.1 or later for all that is here. The code of Odin itself is in [iRavenIO/odin](https://github.com/iRavenIO/odin) and the repositories beside it. [Install](https://odin.iraven.io/docs/install/) says how to install it. [odin.iraven.io](https://odin.iraven.io) says what works. In `Package.swift`:
+You need Swift 6 and the address of an Odin installation, version 0.7.0 or later for all that is here. The code of Odin itself is in [iRavenIO/odin](https://github.com/iRavenIO/odin) and the repositories beside it. [Install](https://odin.iraven.io/docs/install/) says how to install it. [odin.iraven.io](https://odin.iraven.io) says what works. In `Package.swift`:
 
 ```swift
-dependencies: [.package(url: "https://github.com/iRavenIO/odin-swift.git", exact: "0.6.1")],
+dependencies: [.package(url: "https://github.com/iRavenIO/odin-swift.git", exact: "0.7.0")],
 targets: [.target(name: "MyApp", dependencies: [.product(name: "Odin", package: "odin-swift")])]
 ```
 
@@ -209,7 +209,7 @@ A block records its time, its result and its failure, and gives back what your f
 | `swift Scripts/gen.swift` | writes the raw layer and its test calls from `api/` |
 | `swift Scripts/gen.swift --check` | fails when they do not match `api/` |
 
-The tests need macOS and Xcode 26 or later. GitHub runs them for each pull request. A tag such as `0.6.1` runs them again and makes the release.
+The tests need macOS and Xcode 26 or later. GitHub runs them for each pull request. A tag such as `0.7.0` runs them again and makes the release.
 
 A change is welcome as a pull request with a test that fails without it. Report a security problem in private, under Security, Report a vulnerability.
 

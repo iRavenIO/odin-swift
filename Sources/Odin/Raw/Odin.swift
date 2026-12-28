@@ -316,6 +316,7 @@ public enum OdinRaw {
             public static let huginn = Self(rawValue: "huginn")
             public static let saga = Self(rawValue: "saga")
             public static let muninn = Self(rawValue: "muninn")
+            public static let vor = Self(rawValue: "vor")
             public static let yggdrasil = Self(rawValue: "yggdrasil")
             public static let draupnir = Self(rawValue: "draupnir")
         }
@@ -518,6 +519,31 @@ public enum OdinRaw {
         }
         enum CodingKeys: Swift.String, Swift.CodingKey {
             case value = "value"
+        }
+    }
+
+    public struct Product: Odin.RawModel {
+        /// Whether the installation has the product
+        public var enabled: Swift.Bool
+        public init(enabled v_enabled: Swift.Bool) {
+            self.enabled = v_enabled
+        }
+        enum CodingKeys: Swift.String, Swift.CodingKey {
+            case enabled = "enabled"
+        }
+    }
+
+    /// The optional products by name. More can come.
+    public struct Products: Odin.RawModel {
+        public var brokkr: OdinRaw.Product
+        public var forseti: OdinRaw.Product
+        public init(brokkr v_brokkr: OdinRaw.Product, forseti v_forseti: OdinRaw.Product) {
+            self.brokkr = v_brokkr
+            self.forseti = v_forseti
+        }
+        enum CodingKeys: Swift.String, Swift.CodingKey {
+            case brokkr = "brokkr"
+            case forseti = "forseti"
         }
     }
 
@@ -844,7 +870,7 @@ public enum OdinRaw {
         return try await http.send(request).json((OdinRaw.Alert).self)
     }
 
-    /// Changes the address, the types or the switch over the version that was read. Switching on clears failing_since. Needs odin.webhooks.write.
+    /// Changes the address, the types or the switch over the version that was read. Switching on clears failing_since. Needs odin.webhooks.write, and a recent proof unless it only switches off or changes nothing.
     public static func changeWebhook(over http: any Odin.RawHTTP, id p_id: Swift.String, body p_body: OdinRaw.WebhookChange) async throws -> OdinRaw.Webhook {
         var request = Odin.RawRequest(method: "PATCH", path: "/odin/v1/webhooks/\(try Odin.PathValue.encode(p_id))")
         request.body = try Odin.RawBody.json(p_body)
@@ -864,14 +890,14 @@ public enum OdinRaw {
         return try await http.send(request).json((ConfirmStepAnswer).self)
     }
 
-    /// Makes an endpoint. The secret is in this answer only. Needs odin.webhooks.write.
+    /// Makes an endpoint. The secret is in this answer only. Needs odin.webhooks.write and a recent proof, as PUT of a setting does.
     public static func createWebhook(over http: any Odin.RawHTTP, body p_body: OdinRaw.WebhookNew) async throws -> OdinRaw.Webhook {
         var request = Odin.RawRequest(method: "POST", path: "/odin/v1/webhooks")
         request.body = try Odin.RawBody.json(p_body)
         return try await http.send(request).json((OdinRaw.Webhook).self)
     }
 
-    /// Takes a setting back to its default. Needs odin.settings.write and the write_role of the setting. Of a resource (odin.resource.*) only the field that switches it off is taken back, endpoint of a store and host of mail; every other field answers 403 forbidden.
+    /// Takes a setting back to its default. Needs odin.settings.write and the write_role of the setting. Of a resource (odin.resource.*) only the field that switches it off is taken back, endpoint of a store and host of mail; every other field answers 403 forbidden. A recent proof is asked for as by PUT.
     public static func deleteSetting(over http: any Odin.RawHTTP, name p_name: Swift.String, ifVersion p_ifVersion: Swift.Int) async throws -> OdinRaw.Setting {
         var query: [Foundation.URLQueryItem] = []
         query.append(Foundation.URLQueryItem(name: "if_version", value: Swift.String(p_ifVersion)))
@@ -879,7 +905,7 @@ public enum OdinRaw {
         return try await http.send(request).json((OdinRaw.Setting).self)
     }
 
-    /// Removes an endpoint. Needs odin.webhooks.write.
+    /// Removes an endpoint and the list of its deliveries. Needs odin.webhooks.write and a recent proof.
     public static func deleteWebhook(over http: any Odin.RawHTTP, id p_id: Swift.String) async throws {
         let request = Odin.RawRequest(method: "DELETE", path: "/odin/v1/webhooks/\(try Odin.PathValue.encode(p_id))")
         _ = try await http.send(request)
@@ -921,6 +947,12 @@ public enum OdinRaw {
     public static func getPortal(over http: any Odin.RawHTTP) async throws -> [Swift.String: Odin.JSONValue] {
         let request = Odin.RawRequest(method: "GET", path: "/odin/v1/portal")
         return try await http.send(request).json(([Swift.String: Odin.JSONValue]).self)
+    }
+
+    /// Which optional products are on. Public, cacheable for 5 minutes. Only a false that was read means off; an answer that cannot be read means unknown, and a client that enforces policy must then close.
+    public static func getProducts(over http: any Odin.RawHTTP) async throws -> OdinRaw.Products {
+        let request = Odin.RawRequest(method: "GET", path: "/odin/v1/products")
+        return try await http.send(request).json((OdinRaw.Products).self)
     }
 
     /// One setting. Needs odin.settings.read.
@@ -1009,7 +1041,7 @@ public enum OdinRaw {
         return try await http.send(request).json((ListWebhooksAnswer).self)
     }
 
-    /// Replaces the secret. The old one stops at once. Needs odin.webhooks.write.
+    /// Replaces the secret. The old one stops at once. Needs odin.webhooks.write and a recent proof.
     public static func newWebhookSecret(over http: any Odin.RawHTTP, id p_id: Swift.String) async throws -> NewWebhookSecretAnswer {
         let request = Odin.RawRequest(method: "POST", path: "/odin/v1/webhooks/\(try Odin.PathValue.encode(p_id))/secret")
         return try await http.send(request).json((NewWebhookSecretAnswer).self)
@@ -1038,14 +1070,14 @@ public enum OdinRaw {
         return try await http.send(request).json((OdinRaw.Document).self)
     }
 
-    /// Test, and save only when the test passed. Every field that is not locked; a secret left out stays as it is. Needs odin.resources.write.
+    /// Test, and save only when the test passed. Every field that is not locked; a secret left out stays as it is. Needs odin.resources.write. Needs a recent proof, as PUT of a setting does.
     public static func putResource(over http: any Odin.RawHTTP, name p_name: Swift.String, body p_body: OdinRaw.ResourceFields) async throws -> OdinRaw.Resource {
         var request = Odin.RawRequest(method: "PUT", path: "/odin/v1/resources/\(try Odin.PathValue.encode(p_name))")
         request.body = try Odin.RawBody.json(p_body)
         return try await http.send(request).json((OdinRaw.Resource).self)
     }
 
-    /// Writes a setting over the version if_version names, 0 for one never written. Needs odin.settings.write and the write_role of the setting. A field of a resource (odin.resource.*) is refused: PUT /odin/v1/resources/{name} writes it.
+    /// Writes a setting over the version if_version names, 0 for one never written. Needs odin.settings.write and the write_role of the setting. A field of a resource (odin.resource.*) is refused: PUT /odin/v1/resources/{name} writes it. Unless the setting changes only looks or words, this needs a proof of the person less than 10 minutes old: else forbidden with the reason sign_in_again, the route of Heimdall that takes a proof in proof_at and help in words, or with the reason heimdall_too_old when the token cannot say it.
     public static func putSetting(over http: any Odin.RawHTTP, name p_name: Swift.String, body p_body: OdinRaw.SettingWrite) async throws -> OdinRaw.Setting {
         var request = Odin.RawRequest(method: "PUT", path: "/odin/v1/settings/\(try Odin.PathValue.encode(p_name))")
         request.body = try Odin.RawBody.json(p_body)

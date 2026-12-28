@@ -1192,9 +1192,7 @@
       "get": {
         "summary": "The trace of a link, for anybody who has the link",
         "description": "No credential is needed, and no parameter is read. An unknown link, one that ended and one whose trace is gone are the same 404 trace_not_found. 60 requests a minute for one address, together with the files of the link.",
-        "security": [
-
-        ],
+        "security": [],
         "parameters": [
           {
             "name": "token",
@@ -1258,9 +1256,7 @@
       "get": {
         "summary": "The bytes of a file that the trace of a link names",
         "description": "Honours one Range. Every file that the link does not show is the same 404 trace_not_found.",
-        "security": [
-
-        ],
+        "security": [],
         "parameters": [
           {
             "name": "token",
@@ -1323,28 +1319,17 @@
               }
             },
             "content": {
-              "image/png": {
-              },
-              "image/jpeg": {
-              },
-              "image/gif": {
-              },
-              "image/webp": {
-              },
-              "audio/mpeg": {
-              },
-              "audio/wav": {
-              },
-              "audio/ogg": {
-              },
-              "audio/mp4": {
-              },
-              "video/mp4": {
-              },
-              "video/webm": {
-              },
-              "application/pdf": {
-              }
+              "image/png": {},
+              "image/jpeg": {},
+              "image/gif": {},
+              "image/webp": {},
+              "audio/mpeg": {},
+              "audio/wav": {},
+              "audio/ogg": {},
+              "audio/mp4": {},
+              "video/mp4": {},
+              "video/webm": {},
+              "application/pdf": {}
             }
           },
           "206": {
@@ -1382,28 +1367,17 @@
               }
             },
             "content": {
-              "image/png": {
-              },
-              "image/jpeg": {
-              },
-              "image/gif": {
-              },
-              "image/webp": {
-              },
-              "audio/mpeg": {
-              },
-              "audio/wav": {
-              },
-              "audio/ogg": {
-              },
-              "audio/mp4": {
-              },
-              "video/mp4": {
-              },
-              "video/webm": {
-              },
-              "application/pdf": {
-              }
+              "image/png": {},
+              "image/jpeg": {},
+              "image/gif": {},
+              "image/webp": {},
+              "audio/mpeg": {},
+              "audio/wav": {},
+              "audio/ogg": {},
+              "audio/mp4": {},
+              "video/mp4": {},
+              "video/webm": {},
+              "application/pdf": {}
             }
           },
           "416": {
@@ -1852,28 +1826,17 @@
               }
             },
             "content": {
-              "image/png": {
-              },
-              "image/jpeg": {
-              },
-              "image/gif": {
-              },
-              "image/webp": {
-              },
-              "audio/mpeg": {
-              },
-              "audio/wav": {
-              },
-              "audio/ogg": {
-              },
-              "audio/mp4": {
-              },
-              "video/mp4": {
-              },
-              "video/webm": {
-              },
-              "application/pdf": {
-              }
+              "image/png": {},
+              "image/jpeg": {},
+              "image/gif": {},
+              "image/webp": {},
+              "audio/mpeg": {},
+              "audio/wav": {},
+              "audio/ogg": {},
+              "audio/mp4": {},
+              "video/mp4": {},
+              "video/webm": {},
+              "application/pdf": {}
             }
           },
           "206": {
@@ -1905,28 +1868,17 @@
               }
             },
             "content": {
-              "image/png": {
-              },
-              "image/jpeg": {
-              },
-              "image/gif": {
-              },
-              "image/webp": {
-              },
-              "audio/mpeg": {
-              },
-              "audio/wav": {
-              },
-              "audio/ogg": {
-              },
-              "audio/mp4": {
-              },
-              "video/mp4": {
-              },
-              "video/webm": {
-              },
-              "application/pdf": {
-              }
+              "image/png": {},
+              "image/jpeg": {},
+              "image/gif": {},
+              "image/webp": {},
+              "audio/mpeg": {},
+              "audio/wav": {},
+              "audio/ogg": {},
+              "audio/mp4": {},
+              "video/mp4": {},
+              "video/webm": {},
+              "application/pdf": {}
             }
           },
           "416": {
@@ -3127,7 +3079,7 @@
       },
       "patch": {
         "summary": "A change of a dataset (saga.evals.write)",
-        "description": "A field that is left out or null stays as it is.",
+        "description": "A field that is left out or null stays as it is. The held-out part is named once: after that 409 held_out_fixed. While any experiment, also one removed since 0.7, took items that can be in the part, 409 held_out_seen; make a new dataset then.",
         "parameters": [
           {
             "name": "id",
@@ -3208,6 +3160,26 @@
               "type": "integer",
               "minimum": 0
             }
+          },
+          {
+            "name": "of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 10
+            },
+            "description": "into how many parts the groups are cut"
+          },
+          {
+            "name": "take",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "the numbers of the parts to list with commas between them"
           },
           {
             "name": "cursor",
@@ -3318,7 +3290,7 @@
     "/saga/v1/datasets/{id}/items/from-traces": {
       "post": {
         "summary": "Adds the calls that a filter selects (saga.evals.write, saga.traces.read and saga.content.read)",
-        "description": "The last 24 hours when the filter names no range. A call that is an item already is not added again.",
+        "description": "The last 24 hours when the filter names no range. A call that is an item already is not added again, and a call of an experiment or a judge is never added.",
         "parameters": [
           {
             "name": "id",
@@ -3557,7 +3529,7 @@
     "/saga/v1/judges/{id}/try": {
       "post": {
         "summary": "The score that a judge would give a span; it is not stored (saga.evals.write and saga.content.read)",
-        "description": "429 rate_limited over 30 requests a minute.",
+        "description": "429 rate_limited over 30 requests a minute. 502 upstream_error with the reason unreadable when the answer of the model was not one complete JSON object with a value; help then says what can be done.",
         "parameters": [
           {
             "name": "id",
@@ -3600,6 +3572,15 @@
         "summary": "The experiments, the newest first (saga.config.read)",
         "parameters": [
           {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "only the experiments of exactly this name"
+          },
+          {
             "name": "cursor",
             "in": "query",
             "required": false,
@@ -3636,6 +3617,7 @@
       },
       "post": {
         "summary": "A new experiment on the present version of a dataset (saga.evals.write)",
+        "description": "Calls the target once for each item. No answer comes from a cache. With target.system each call has this text as its only system message, and an item whose chat is longer than one question is left out and counted in skipped. The answer has the digest of the text and not the text. In a dataset with a held-out part an experiment takes exactly that part or nothing of it, else 409 held_out_mixed; without parts it takes the rest and says in left_out how many items it left. 503 groups_not_ready while items from before the groups have none.",
         "requestBody": {
           "required": true,
           "content": {
@@ -3666,15 +3648,62 @@
     "/saga/v1/experiments/compare": {
       "get": {
         "summary": "Experiments side by side (saga.config.read and saga.traces.read)",
-        "description": "2 to 5 ids with a comma between them. At most 500 items that differ.",
+        "description": "Either ids, 2 to 5 with a comma between them, or before and after, 1 to 5 each: the tries of the first version and those of the second. At most 500 items that differ. With before, after, score and better the answer also has a result: whether the difference can be chance, by an exact test on the cases, in a word and in sentences. A case is a group of items. All experiments must be finished and differ in their target alone, else 400 not_comparable with the field. Only scores that a judge of the experiments gave count. A case where one side gave no answer counts as the worst score for that side.",
         "parameters": [
           {
             "name": "ids",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "score",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "the id of the score config that counts"
+          },
+          {
+            "name": "better",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "higher",
+                "lower"
+              ]
+            },
+            "description": "which side of the score is good; required with score"
+          },
+          {
+            "name": "by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "the judge whose scores count; required when more than one gives the config"
           }
         ],
         "responses": {
@@ -3697,6 +3726,7 @@
     "/saga/v1/experiments/{id}": {
       "get": {
         "summary": "One experiment (saga.config.read); its rows need saga.traces.read, and their output saga.content.read",
+        "description": "The text of target.system is in the answer only for a caller who holds saga.content.read. Everybody else gets target.system_sha256.",
         "parameters": [
           {
             "name": "id",
@@ -3807,6 +3837,7 @@
     "/saga/v1/experiments/{id}/continue": {
       "post": {
         "summary": "Lets an experiment go on; good rows stay (saga.evals.write)",
+        "description": "Failed calls are made again. An item to which the model gave no answer is finished and is not asked again.",
         "parameters": [
           {
             "name": "id",
@@ -5651,9 +5682,7 @@
       },
       "Filter": {
         "type": "object",
-        "required": [
-
-        ],
+        "required": [],
         "additionalProperties": false,
         "properties": {
           "from": {
@@ -7017,6 +7046,120 @@
           },
           "edit_version": {
             "type": "integer"
+          },
+          "held_out": {
+            "$ref": "#/components/schemas/Parts"
+          },
+          "sizes": {
+            "$ref": "#/components/schemas/DatasetSizes"
+          }
+        }
+      },
+      "Parts": {
+        "type": "object",
+        "required": [
+          "of",
+          "take"
+        ],
+        "additionalProperties": false,
+        "description": "Some of the parts of a dataset, cut by group. The part of a group is the first 8 bytes of SHA-256 over the id of the dataset, a line feed and the group, read as a big-endian number, modulo of. testdata/parts.json has examples.",
+        "properties": {
+          "of": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 10
+          },
+          "take": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9
+            }
+          }
+        }
+      },
+      "PartSize": {
+        "type": "object",
+        "required": [
+          "items",
+          "groups",
+          "shows"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "integer"
+          },
+          "groups": {
+            "type": "integer"
+          },
+          "shows": {
+            "$ref": "#/components/schemas/Shows"
+          }
+        }
+      },
+      "Shows": {
+        "type": "object",
+        "required": [
+          "rows",
+          "sentences"
+        ],
+        "additionalProperties": false,
+        "description": "How often a comparison on so many cases ends as better when the second version is much better, worked out by tools/enough. The rows are those of the largest number of cases that the part has, for one try a case and for two.",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "cases",
+                "tries",
+                "from_7_to_9",
+                "from_6_to_8"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "cases": {
+                  "type": "integer"
+                },
+                "tries": {
+                  "type": "integer"
+                },
+                "from_7_to_9": {
+                  "type": "number",
+                  "description": "the share when good answers rise from 7 to 9 in 10"
+                },
+                "from_6_to_8": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "sentences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DatasetSizes": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Only in the answer about one dataset, and not while items have no group. all stands there without a held-out part, the others with one.",
+        "properties": {
+          "all": {
+            "$ref": "#/components/schemas/PartSize"
+          },
+          "held_out": {
+            "$ref": "#/components/schemas/PartSize"
+          },
+          "rest": {
+            "$ref": "#/components/schemas/PartSize"
           }
         }
       },
@@ -7054,6 +7197,9 @@
           },
           "description": {
             "type": "string"
+          },
+          "held_out": {
+            "$ref": "#/components/schemas/Parts"
           }
         }
       },
@@ -7072,6 +7218,9 @@
           },
           "description": {
             "type": "string"
+          },
+          "held_out": {
+            "$ref": "#/components/schemas/Parts"
           }
         }
       },
@@ -7085,7 +7234,8 @@
           "meta",
           "from_trace",
           "from_span",
-          "added_at"
+          "added_at",
+          "group"
         ],
         "additionalProperties": false,
         "properties": {
@@ -7121,6 +7271,10 @@
           "added_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "group": {
+            "type": "string",
+            "description": "a hash that items of one session or one question share"
           }
         }
       },
@@ -7173,6 +7327,11 @@
           },
           "meta": {
             "type": "object"
+          },
+          "group": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "items with the same text are one case; without it those with the same first question are"
           }
         }
       },
@@ -7257,7 +7416,8 @@
           "sample_percent",
           "enabled",
           "paused_until",
-          "version"
+          "version",
+          "problem"
         ],
         "additionalProperties": false,
         "properties": {
@@ -7266,6 +7426,13 @@
           },
           "name": {
             "type": "string"
+          },
+          "problem": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Says that at least one answer of the last day was not one complete JSON object with a value and gave no score, and what can be done. It is null without such an answer and after a change of the judge."
           },
           "model_name": {
             "type": "string"
@@ -7462,6 +7629,55 @@
           },
           "prompt": {
             "$ref": "#/components/schemas/TargetPrompt"
+          },
+          "system": {
+            "$ref": "#/components/schemas/TargetSystem"
+          },
+          "system_sha256": {
+            "type": "string",
+            "readOnly": true,
+            "description": "SHA-256 of the system text in hex"
+          },
+          "keep_tools": {
+            "type": "boolean",
+            "description": "With a system text the tools of an item and its form of the answer are removed from the call. true keeps them. An answer that calls a tool counts as no_answer."
+          },
+          "all_items": {
+            "type": "boolean",
+            "description": "With a system text also runs the items whose chat is longer than one question"
+          }
+        }
+      },
+      "TargetSystem": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "description": "The system text of every call, in place of the item's own. Not together with a prompt.",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "at most 64 KiB of UTF-8"
+          }
+        }
+      },
+      "Skipped": {
+        "type": "object",
+        "required": [
+          "items",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "longer_chat"
+            ]
           }
         }
       },
@@ -7492,6 +7708,8 @@
           "total",
           "done",
           "failed",
+          "held_out",
+          "left_out",
           "made_by",
           "created_at"
         ],
@@ -7542,13 +7760,28 @@
             "description": "why it failed"
           },
           "total": {
-            "type": "integer"
+            "type": "integer",
+            "description": "the items to run; one that is left out stops counting when the run comes to it"
           },
           "done": {
             "type": "integer"
           },
           "failed": {
             "type": "integer"
+          },
+          "skipped": {
+            "$ref": "#/components/schemas/Skipped"
+          },
+          "parts": {
+            "$ref": "#/components/schemas/Parts"
+          },
+          "held_out": {
+            "type": "boolean",
+            "description": "it takes exactly the held-out part of the dataset"
+          },
+          "left_out": {
+            "type": "integer",
+            "description": "the items of the held-out part that it left because it asked for no parts"
           },
           "made_by": {
             "type": "string"
@@ -7662,6 +7895,9 @@
             "items": {
               "type": "string"
             }
+          },
+          "parts": {
+            "$ref": "#/components/schemas/Parts"
           }
         }
       },
@@ -7748,6 +7984,104 @@
           },
           "truncated": {
             "type": "boolean"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ComparisonResult"
+          },
+          "before": {
+            "$ref": "#/components/schemas/ComparisonSide"
+          },
+          "after": {
+            "$ref": "#/components/schemas/ComparisonSide"
+          }
+        }
+      },
+      "ComparisonSide": {
+        "type": "object",
+        "required": [
+          "experiments",
+          "answer_chars",
+          "credits"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "experiments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "answer_chars": {
+            "type": "number",
+            "description": "the mean length of the answers in characters"
+          },
+          "credits": {
+            "type": "integer"
+          }
+        }
+      },
+      "ComparisonResult": {
+        "type": "object",
+        "required": [
+          "result",
+          "bar",
+          "source",
+          "cases",
+          "higher",
+          "lower",
+          "same",
+          "left_out",
+          "one_in",
+          "sentences"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "result": {
+            "type": "string",
+            "enum": [
+              "better",
+              "worse",
+              "not_shown",
+              "too_few"
+            ]
+          },
+          "bar": {
+            "type": "integer",
+            "description": "a result needs a share of 1 in this many or less"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "judge_unchecked",
+              "check"
+            ],
+            "description": "what the counted score comes from"
+          },
+          "cases": {
+            "type": "integer"
+          },
+          "higher": {
+            "type": "integer",
+            "description": "cases on which the second version scored higher"
+          },
+          "lower": {
+            "type": "integer"
+          },
+          "same": {
+            "type": "integer"
+          },
+          "left_out": {
+            "type": "integer"
+          },
+          "one_in": {
+            "type": "integer",
+            "description": "if both versions were equally good a result this far to one side or the other would come up 1 time in this many"
+          },
+          "sentences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       }

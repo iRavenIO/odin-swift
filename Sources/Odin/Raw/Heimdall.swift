@@ -11,9 +11,9 @@ public enum HeimdallRaw {
         /// The installation's own app: its own screens give all its scopes without a page of consent. Only the owner sets it, on a public client with direct_signin; every change of such a client is then the owner's.
         public var ownApp: Swift.Bool?
         public var redirectUris: [Swift.String]
-        /// What the application may ask for. Holds openid.
-        public var scopes: [ScopesItem]?
-        public init(allowedOrigins v_allowedOrigins: [Swift.String]? = nil, directSignin v_directSignin: Swift.Bool? = nil, kind v_kind: Kind, logoutUris v_logoutUris: [Swift.String]? = nil, name v_name: Swift.String, ownApp v_ownApp: Swift.Bool? = nil, redirectUris v_redirectUris: [Swift.String], scopes v_scopes: [ScopesItem]? = nil) {
+        /// What the application may ask for: openid, email, profile, offline_access, huginn.call, muninn.user, forseti.effective, brokkr.index, and the scopes that the deployment declares for applications. Holds openid.
+        public var scopes: [Swift.String]?
+        public init(allowedOrigins v_allowedOrigins: [Swift.String]? = nil, directSignin v_directSignin: Swift.Bool? = nil, kind v_kind: Kind, logoutUris v_logoutUris: [Swift.String]? = nil, name v_name: Swift.String, ownApp v_ownApp: Swift.Bool? = nil, redirectUris v_redirectUris: [Swift.String], scopes v_scopes: [Swift.String]? = nil) {
             self.allowedOrigins = v_allowedOrigins
             self.directSignin = v_directSignin
             self.kind = v_kind
@@ -38,16 +38,6 @@ public enum HeimdallRaw {
             public init(rawValue: Swift.String) { self.rawValue = rawValue }
             public static let `public` = Self(rawValue: "public")
             public static let confidential = Self(rawValue: "confidential")
-        }
-        public struct ScopesItem: Swift.RawRepresentable, Swift.Codable, Swift.Sendable, Swift.Hashable {
-            public var rawValue: Swift.String
-            public init(rawValue: Swift.String) { self.rawValue = rawValue }
-            public static let openid = Self(rawValue: "openid")
-            public static let email = Self(rawValue: "email")
-            public static let profile = Self(rawValue: "profile")
-            public static let offlineAccess = Self(rawValue: "offline_access")
-            public static let huginnCall = Self(rawValue: "huginn.call")
-            public static let muninnUser = Self(rawValue: "muninn.user")
         }
     }
 
@@ -109,10 +99,10 @@ public enum HeimdallRaw {
         /// The installation's own app: its own screens give all its scopes without a page of consent. Only the owner sets it, on a public client with direct_signin; every change of such a client is then the owner's.
         public var ownApp: Swift.Bool?
         public var redirectUris: [Swift.String]?
-        /// What the application may ask for. Holds openid.
-        public var scopes: [ScopesItem]?
+        /// What the application may ask for: openid, email, profile, offline_access, huginn.call, muninn.user, forseti.effective, brokkr.index, and the scopes that the deployment declares for applications. Holds openid.
+        public var scopes: [Swift.String]?
         public var version: Swift.Int
-        public init(allowedOrigins v_allowedOrigins: [Swift.String]? = nil, directSignin v_directSignin: Swift.Bool? = nil, enabled v_enabled: Swift.Bool? = nil, kind v_kind: Kind? = nil, logoutUris v_logoutUris: [Swift.String]? = nil, name v_name: Swift.String? = nil, ownApp v_ownApp: Swift.Bool? = nil, redirectUris v_redirectUris: [Swift.String]? = nil, scopes v_scopes: [ScopesItem]? = nil, version v_version: Swift.Int) {
+        public init(allowedOrigins v_allowedOrigins: [Swift.String]? = nil, directSignin v_directSignin: Swift.Bool? = nil, enabled v_enabled: Swift.Bool? = nil, kind v_kind: Kind? = nil, logoutUris v_logoutUris: [Swift.String]? = nil, name v_name: Swift.String? = nil, ownApp v_ownApp: Swift.Bool? = nil, redirectUris v_redirectUris: [Swift.String]? = nil, scopes v_scopes: [Swift.String]? = nil, version v_version: Swift.Int) {
             self.allowedOrigins = v_allowedOrigins
             self.directSignin = v_directSignin
             self.enabled = v_enabled
@@ -141,16 +131,6 @@ public enum HeimdallRaw {
             public init(rawValue: Swift.String) { self.rawValue = rawValue }
             public static let `public` = Self(rawValue: "public")
             public static let confidential = Self(rawValue: "confidential")
-        }
-        public struct ScopesItem: Swift.RawRepresentable, Swift.Codable, Swift.Sendable, Swift.Hashable {
-            public var rawValue: Swift.String
-            public init(rawValue: Swift.String) { self.rawValue = rawValue }
-            public static let openid = Self(rawValue: "openid")
-            public static let email = Self(rawValue: "email")
-            public static let profile = Self(rawValue: "profile")
-            public static let offlineAccess = Self(rawValue: "offline_access")
-            public static let huginnCall = Self(rawValue: "huginn.call")
-            public static let muninnUser = Self(rawValue: "muninn.user")
         }
     }
 
@@ -369,6 +349,22 @@ public enum HeimdallRaw {
         }
     }
 
+    public struct ChooseNewPasswordBody: Odin.RawModel {
+        public var password: Swift.String
+        public var transaction: Swift.String
+        public var transactionSecret: Swift.String?
+        public init(password v_password: Swift.String, transaction v_transaction: Swift.String, transactionSecret v_transactionSecret: Swift.String? = nil) {
+            self.password = v_password
+            self.transaction = v_transaction
+            self.transactionSecret = v_transactionSecret
+        }
+        enum CodingKeys: Swift.String, Swift.CodingKey {
+            case password = "password"
+            case transaction = "transaction"
+            case transactionSecret = "transaction_secret"
+        }
+    }
+
     public struct Client: Odin.RawModel {
         public var allowedOrigins: [Swift.String]
         public var directSignin: Swift.Bool
@@ -562,6 +558,8 @@ public enum HeimdallRaw {
     }
 
     public struct CreateKeyAnswer: Odin.RawModel {
+        /// The key client the key belongs to. It is no client that signs people in.
+        public var client: Swift.String?
         public var createdAt: Swift.String?
         public var createdBy: Swift.String?
         public var expiresAt: Swift.String?
@@ -573,7 +571,8 @@ public enum HeimdallRaw {
         public var revokedAt: Swift.String?
         public var scopes: [Swift.String]?
         public var secret: Swift.String?
-        public init(createdAt v_createdAt: Swift.String? = nil, createdBy v_createdBy: Swift.String? = nil, expiresAt v_expiresAt: Swift.String? = nil, hint v_hint: Swift.String? = nil, id v_id: Swift.String? = nil, lastUsedOn v_lastUsedOn: Swift.String? = nil, name v_name: Swift.String? = nil, ownerUser v_ownerUser: Swift.String? = nil, revokedAt v_revokedAt: Swift.String? = nil, scopes v_scopes: [Swift.String]? = nil, secret v_secret: Swift.String? = nil) {
+        public init(client v_client: Swift.String? = nil, createdAt v_createdAt: Swift.String? = nil, createdBy v_createdBy: Swift.String? = nil, expiresAt v_expiresAt: Swift.String? = nil, hint v_hint: Swift.String? = nil, id v_id: Swift.String? = nil, lastUsedOn v_lastUsedOn: Swift.String? = nil, name v_name: Swift.String? = nil, ownerUser v_ownerUser: Swift.String? = nil, revokedAt v_revokedAt: Swift.String? = nil, scopes v_scopes: [Swift.String]? = nil, secret v_secret: Swift.String? = nil) {
+            self.client = v_client
             self.createdAt = v_createdAt
             self.createdBy = v_createdBy
             self.expiresAt = v_expiresAt
@@ -587,6 +586,7 @@ public enum HeimdallRaw {
             self.secret = v_secret
         }
         enum CodingKeys: Swift.String, Swift.CodingKey {
+            case client = "client"
             case createdAt = "created_at"
             case createdBy = "created_by"
             case expiresAt = "expires_at"
@@ -602,22 +602,41 @@ public enum HeimdallRaw {
     }
 
     public struct CreateKeyBody: Odin.RawModel {
+        /// The key client the key belongs to for life: a new one by name, or one that is there by id. A key that joins one reaches everything that belongs to it in every service, so only an owner or an administrator may give an id. A name that is taken is refused.
+        public var client: Client?
         public var expiresAt: Swift.String?
         public var name: Swift.String
         public var scopes: [Swift.String]
-        public init(expiresAt v_expiresAt: Swift.String? = nil, name v_name: Swift.String, scopes v_scopes: [Swift.String]) {
+        public init(client v_client: Client? = nil, expiresAt v_expiresAt: Swift.String? = nil, name v_name: Swift.String, scopes v_scopes: [Swift.String]) {
+            self.client = v_client
             self.expiresAt = v_expiresAt
             self.name = v_name
             self.scopes = v_scopes
         }
         enum CodingKeys: Swift.String, Swift.CodingKey {
+            case client = "client"
             case expiresAt = "expires_at"
             case name = "name"
             case scopes = "scopes"
         }
+        /// The key client the key belongs to for life: a new one by name, or one that is there by id. A key that joins one reaches everything that belongs to it in every service, so only an owner or an administrator may give an id. A name that is taken is refused.
+        public struct Client: Odin.RawModel {
+            public var id: Swift.String?
+            public var name: Swift.String?
+            public init(id v_id: Swift.String? = nil, name v_name: Swift.String? = nil) {
+                self.id = v_id
+                self.name = v_name
+            }
+            enum CodingKeys: Swift.String, Swift.CodingKey {
+                case id = "id"
+                case name = "name"
+            }
+        }
     }
 
     public struct CreateOwnKeyAnswer: Odin.RawModel {
+        /// The key client the key belongs to. It is no client that signs people in.
+        public var client: Swift.String?
         public var createdAt: Swift.String?
         public var createdBy: Swift.String?
         public var expiresAt: Swift.String?
@@ -629,7 +648,8 @@ public enum HeimdallRaw {
         public var revokedAt: Swift.String?
         public var scopes: [Swift.String]?
         public var secret: Swift.String?
-        public init(createdAt v_createdAt: Swift.String? = nil, createdBy v_createdBy: Swift.String? = nil, expiresAt v_expiresAt: Swift.String? = nil, hint v_hint: Swift.String? = nil, id v_id: Swift.String? = nil, lastUsedOn v_lastUsedOn: Swift.String? = nil, name v_name: Swift.String? = nil, ownerUser v_ownerUser: Swift.String? = nil, revokedAt v_revokedAt: Swift.String? = nil, scopes v_scopes: [Swift.String]? = nil, secret v_secret: Swift.String? = nil) {
+        public init(client v_client: Swift.String? = nil, createdAt v_createdAt: Swift.String? = nil, createdBy v_createdBy: Swift.String? = nil, expiresAt v_expiresAt: Swift.String? = nil, hint v_hint: Swift.String? = nil, id v_id: Swift.String? = nil, lastUsedOn v_lastUsedOn: Swift.String? = nil, name v_name: Swift.String? = nil, ownerUser v_ownerUser: Swift.String? = nil, revokedAt v_revokedAt: Swift.String? = nil, scopes v_scopes: [Swift.String]? = nil, secret v_secret: Swift.String? = nil) {
+            self.client = v_client
             self.createdAt = v_createdAt
             self.createdBy = v_createdBy
             self.expiresAt = v_expiresAt
@@ -643,6 +663,7 @@ public enum HeimdallRaw {
             self.secret = v_secret
         }
         enum CodingKeys: Swift.String, Swift.CodingKey {
+            case client = "client"
             case createdAt = "created_at"
             case createdBy = "created_by"
             case expiresAt = "expires_at"
@@ -660,7 +681,7 @@ public enum HeimdallRaw {
     public struct CreateOwnKeyBody: Odin.RawModel {
         public var expiresAt: Swift.String?
         public var name: Swift.String
-        /// of huginn.call, muninn.user and saga.ingest; huginn.call when left out. saga.ingest sends records of calls and reads nothing; no application may have it
+        /// of huginn.call, muninn.user, forseti.effective, brokkr.index, brokkr.offer, saga.ingest and vor.send; huginn.call when left out. brokkr.offer offers a version at Brokkr and is refused with 403 to a user who may not publish there; no application may have it. forseti.effective reads the policy that holds for the user, brokkr.index the skills that are shared with them. saga.ingest sends records of calls, vor.send the records of a device, and neither reads content; no application may have these two. Also the scopes that the deployment declares for such keys
         public var scopes: [Swift.String]?
         public init(expiresAt v_expiresAt: Swift.String? = nil, name v_name: Swift.String, scopes v_scopes: [Swift.String]? = nil) {
             self.expiresAt = v_expiresAt
@@ -916,6 +937,8 @@ public enum HeimdallRaw {
     }
 
     public struct GetKeyAnswer: Odin.RawModel {
+        /// The key client the key belongs to. It is no client that signs people in.
+        public var client: Swift.String?
         public var createdAt: Swift.String?
         public var createdBy: Swift.String?
         public var expiresAt: Swift.String?
@@ -926,7 +949,8 @@ public enum HeimdallRaw {
         public var ownerUser: Swift.String?
         public var revokedAt: Swift.String?
         public var scopes: [Swift.String]?
-        public init(createdAt v_createdAt: Swift.String? = nil, createdBy v_createdBy: Swift.String? = nil, expiresAt v_expiresAt: Swift.String? = nil, hint v_hint: Swift.String? = nil, id v_id: Swift.String? = nil, lastUsedOn v_lastUsedOn: Swift.String? = nil, name v_name: Swift.String? = nil, ownerUser v_ownerUser: Swift.String? = nil, revokedAt v_revokedAt: Swift.String? = nil, scopes v_scopes: [Swift.String]? = nil) {
+        public init(client v_client: Swift.String? = nil, createdAt v_createdAt: Swift.String? = nil, createdBy v_createdBy: Swift.String? = nil, expiresAt v_expiresAt: Swift.String? = nil, hint v_hint: Swift.String? = nil, id v_id: Swift.String? = nil, lastUsedOn v_lastUsedOn: Swift.String? = nil, name v_name: Swift.String? = nil, ownerUser v_ownerUser: Swift.String? = nil, revokedAt v_revokedAt: Swift.String? = nil, scopes v_scopes: [Swift.String]? = nil) {
+            self.client = v_client
             self.createdAt = v_createdAt
             self.createdBy = v_createdBy
             self.expiresAt = v_expiresAt
@@ -939,6 +963,7 @@ public enum HeimdallRaw {
             self.scopes = v_scopes
         }
         enum CodingKeys: Swift.String, Swift.CodingKey {
+            case client = "client"
             case createdAt = "created_at"
             case createdBy = "created_by"
             case expiresAt = "expires_at"
@@ -1048,6 +1073,8 @@ public enum HeimdallRaw {
     }
 
     public struct Key: Odin.RawModel {
+        /// The key client the key belongs to. It is no client that signs people in.
+        public var client: Swift.String?
         public var createdAt: Swift.String
         public var createdBy: Swift.String
         public var expiresAt: Swift.String?
@@ -1058,7 +1085,8 @@ public enum HeimdallRaw {
         public var ownerUser: Swift.String?
         public var revokedAt: Swift.String?
         public var scopes: [Swift.String]
-        public init(createdAt v_createdAt: Swift.String, createdBy v_createdBy: Swift.String, expiresAt v_expiresAt: Swift.String?, hint v_hint: Swift.String, id v_id: Swift.String, lastUsedOn v_lastUsedOn: Swift.String?, name v_name: Swift.String, ownerUser v_ownerUser: Swift.String?, revokedAt v_revokedAt: Swift.String?, scopes v_scopes: [Swift.String]) {
+        public init(client v_client: Swift.String?, createdAt v_createdAt: Swift.String, createdBy v_createdBy: Swift.String, expiresAt v_expiresAt: Swift.String?, hint v_hint: Swift.String, id v_id: Swift.String, lastUsedOn v_lastUsedOn: Swift.String?, name v_name: Swift.String, ownerUser v_ownerUser: Swift.String?, revokedAt v_revokedAt: Swift.String?, scopes v_scopes: [Swift.String]) {
+            self.client = v_client
             self.createdAt = v_createdAt
             self.createdBy = v_createdBy
             self.expiresAt = v_expiresAt
@@ -1071,6 +1099,7 @@ public enum HeimdallRaw {
             self.scopes = v_scopes
         }
         enum CodingKeys: Swift.String, Swift.CodingKey {
+            case client = "client"
             case createdAt = "created_at"
             case createdBy = "created_by"
             case expiresAt = "expires_at"
@@ -1084,6 +1113,7 @@ public enum HeimdallRaw {
         }
         public func encode(to encoder: any Swift.Encoder) throws {
             var c = encoder.container(keyedBy: CodingKeys.self)
+            try c.encode(client, forKey: .client)
             try c.encode(createdAt, forKey: .createdAt)
             try c.encode(createdBy, forKey: .createdBy)
             try c.encode(expiresAt, forKey: .expiresAt)
@@ -1094,6 +1124,55 @@ public enum HeimdallRaw {
             try c.encode(ownerUser, forKey: .ownerUser)
             try c.encode(revokedAt, forKey: .revokedAt)
             try c.encode(scopes, forKey: .scopes)
+        }
+    }
+
+    public struct KeyClient: Odin.RawModel {
+        public var createdAt: Swift.String
+        public var createdBy: Swift.String
+        public var id: Swift.String
+        public var liveKeys: Swift.Int
+        public var name: Swift.String
+        public init(createdAt v_createdAt: Swift.String, createdBy v_createdBy: Swift.String, id v_id: Swift.String, liveKeys v_liveKeys: Swift.Int, name v_name: Swift.String) {
+            self.createdAt = v_createdAt
+            self.createdBy = v_createdBy
+            self.id = v_id
+            self.liveKeys = v_liveKeys
+            self.name = v_name
+        }
+        enum CodingKeys: Swift.String, Swift.CodingKey {
+            case createdAt = "created_at"
+            case createdBy = "created_by"
+            case id = "id"
+            case liveKeys = "live_keys"
+            case name = "name"
+        }
+    }
+
+    public struct KeyScope: Odin.RawModel {
+        public var roles: [Swift.String]
+        public var scope: Swift.String
+        /// file: declared by the deployment
+        public var source: Source
+        public var strong: Swift.Bool
+        public init(roles v_roles: [Swift.String], scope v_scope: Swift.String, source v_source: Source, strong v_strong: Swift.Bool) {
+            self.roles = v_roles
+            self.scope = v_scope
+            self.source = v_source
+            self.strong = v_strong
+        }
+        enum CodingKeys: Swift.String, Swift.CodingKey {
+            case roles = "roles"
+            case scope = "scope"
+            case source = "source"
+            case strong = "strong"
+        }
+        /// file: declared by the deployment
+        public struct Source: Swift.RawRepresentable, Swift.Codable, Swift.Sendable, Swift.Hashable {
+            public var rawValue: Swift.String
+            public init(rawValue: Swift.String) { self.rawValue = rawValue }
+            public static let code = Self(rawValue: "code")
+            public static let file = Self(rawValue: "file")
         }
     }
 
@@ -1239,6 +1318,26 @@ public enum HeimdallRaw {
         }
     }
 
+    public struct ListKeyClientsAnswer: Odin.RawModel {
+        public var keyClients: [HeimdallRaw.KeyClient]
+        public init(keyClients v_keyClients: [HeimdallRaw.KeyClient]) {
+            self.keyClients = v_keyClients
+        }
+        enum CodingKeys: Swift.String, Swift.CodingKey {
+            case keyClients = "key_clients"
+        }
+    }
+
+    public struct ListKeyScopesAnswer: Odin.RawModel {
+        public var scopes: [HeimdallRaw.KeyScope]
+        public init(scopes v_scopes: [HeimdallRaw.KeyScope]) {
+            self.scopes = v_scopes
+        }
+        enum CodingKeys: Swift.String, Swift.CodingKey {
+            case scopes = "scopes"
+        }
+    }
+
     public struct ListKeysAnswer: Odin.RawModel {
         public var keys: [KeysItem]?
         public var nextCursor: Swift.String?
@@ -1251,6 +1350,8 @@ public enum HeimdallRaw {
             case nextCursor = "next_cursor"
         }
         public struct KeysItem: Odin.RawModel {
+            /// The key client the key belongs to. It is no client that signs people in.
+            public var client: Swift.String?
             public var createdAt: Swift.String?
             public var createdBy: Swift.String?
             public var expiresAt: Swift.String?
@@ -1261,7 +1362,8 @@ public enum HeimdallRaw {
             public var ownerUser: Swift.String?
             public var revokedAt: Swift.String?
             public var scopes: [Swift.String]?
-            public init(createdAt v_createdAt: Swift.String? = nil, createdBy v_createdBy: Swift.String? = nil, expiresAt v_expiresAt: Swift.String? = nil, hint v_hint: Swift.String? = nil, id v_id: Swift.String? = nil, lastUsedOn v_lastUsedOn: Swift.String? = nil, name v_name: Swift.String? = nil, ownerUser v_ownerUser: Swift.String? = nil, revokedAt v_revokedAt: Swift.String? = nil, scopes v_scopes: [Swift.String]? = nil) {
+            public init(client v_client: Swift.String? = nil, createdAt v_createdAt: Swift.String? = nil, createdBy v_createdBy: Swift.String? = nil, expiresAt v_expiresAt: Swift.String? = nil, hint v_hint: Swift.String? = nil, id v_id: Swift.String? = nil, lastUsedOn v_lastUsedOn: Swift.String? = nil, name v_name: Swift.String? = nil, ownerUser v_ownerUser: Swift.String? = nil, revokedAt v_revokedAt: Swift.String? = nil, scopes v_scopes: [Swift.String]? = nil) {
+                self.client = v_client
                 self.createdAt = v_createdAt
                 self.createdBy = v_createdBy
                 self.expiresAt = v_expiresAt
@@ -1274,6 +1376,7 @@ public enum HeimdallRaw {
                 self.scopes = v_scopes
             }
             enum CodingKeys: Swift.String, Swift.CodingKey {
+                case client = "client"
                 case createdAt = "created_at"
                 case createdBy = "created_by"
                 case expiresAt = "expires_at"
@@ -1402,6 +1505,8 @@ public enum HeimdallRaw {
             case nextCursor = "next_cursor"
         }
         public struct KeysItem: Odin.RawModel {
+            /// The key client the key belongs to. It is no client that signs people in.
+            public var client: Swift.String?
             public var createdAt: Swift.String?
             public var createdBy: Swift.String?
             public var expiresAt: Swift.String?
@@ -1413,7 +1518,8 @@ public enum HeimdallRaw {
             public var revokedAt: Swift.String?
             public var scopes: [Swift.String]?
             public var secret: Swift.String?
-            public init(createdAt v_createdAt: Swift.String? = nil, createdBy v_createdBy: Swift.String? = nil, expiresAt v_expiresAt: Swift.String? = nil, hint v_hint: Swift.String? = nil, id v_id: Swift.String? = nil, lastUsedOn v_lastUsedOn: Swift.String? = nil, name v_name: Swift.String? = nil, ownerUser v_ownerUser: Swift.String? = nil, revokedAt v_revokedAt: Swift.String? = nil, scopes v_scopes: [Swift.String]? = nil, secret v_secret: Swift.String? = nil) {
+            public init(client v_client: Swift.String? = nil, createdAt v_createdAt: Swift.String? = nil, createdBy v_createdBy: Swift.String? = nil, expiresAt v_expiresAt: Swift.String? = nil, hint v_hint: Swift.String? = nil, id v_id: Swift.String? = nil, lastUsedOn v_lastUsedOn: Swift.String? = nil, name v_name: Swift.String? = nil, ownerUser v_ownerUser: Swift.String? = nil, revokedAt v_revokedAt: Swift.String? = nil, scopes v_scopes: [Swift.String]? = nil, secret v_secret: Swift.String? = nil) {
+                self.client = v_client
                 self.createdAt = v_createdAt
                 self.createdBy = v_createdBy
                 self.expiresAt = v_expiresAt
@@ -1427,6 +1533,7 @@ public enum HeimdallRaw {
                 self.secret = v_secret
             }
             enum CodingKeys: Swift.String, Swift.CodingKey {
+                case client = "client"
                 case createdAt = "created_at"
                 case createdBy = "created_by"
                 case expiresAt = "expires_at"
@@ -1771,6 +1878,19 @@ public enum HeimdallRaw {
         }
     }
 
+    public struct ProveBody: Odin.RawModel {
+        public var code: Swift.String?
+        public var password: Swift.String?
+        public init(code v_code: Swift.String? = nil, password v_password: Swift.String? = nil) {
+            self.code = v_code
+            self.password = v_password
+        }
+        enum CodingKeys: Swift.String, Swift.CodingKey {
+            case code = "code"
+            case password = "password"
+        }
+    }
+
     public struct PutMemberAnswer: Odin.RawModel {
         public var addedAt: Swift.String?
         public var addedBy: Swift.String?
@@ -2088,6 +2208,29 @@ public enum HeimdallRaw {
         }
     }
 
+    public struct ShowProofAnswer: Odin.RawModel {
+        public var provenAt: Swift.String?
+        public var ways: [WaysItem]?
+        public init(provenAt v_provenAt: Swift.String? = nil, ways v_ways: [WaysItem]? = nil) {
+            self.provenAt = v_provenAt
+            self.ways = v_ways
+        }
+        enum CodingKeys: Swift.String, Swift.CodingKey {
+            case provenAt = "proven_at"
+            case ways = "ways"
+        }
+        public struct WaysItem: Swift.RawRepresentable, Swift.Codable, Swift.Sendable, Swift.Hashable {
+            public var rawValue: Swift.String
+            public init(rawValue: Swift.String) { self.rawValue = rawValue }
+            public static let password = Self(rawValue: "password")
+            public static let code = Self(rawValue: "code")
+            public static let passkey = Self(rawValue: "passkey")
+            public static let emailCode = Self(rawValue: "email_code")
+            public static let linkByMail = Self(rawValue: "link_by_mail")
+            public static let linkByCommand = Self(rawValue: "link_by_command")
+        }
+    }
+
     public struct SignInWithPasswordBody: Odin.RawModel {
         public var email: Swift.String
         public var password: Swift.String
@@ -2158,21 +2301,26 @@ public enum HeimdallRaw {
         }
     }
 
+    /// After a lost answer do not send the step again. Read the transaction, a browser with GET /heimdall/v1/signin/transaction/{id} and a program with POST /heimdall/v1/signin/transaction and its secret, and go on from the state it names. When that answers transaction_expired, as it does after signin/finish, begin a new sign-in.
     public struct Transaction: Odin.RawModel {
         public var client: Client
         public var mode: Mode
         public var registration: Registration
+        /// What a scope allows, in one English sentence of plain text that a page escapes, by scope. Only for scopes that the deployment declares.
+        public var scopeTexts: [Swift.String: Swift.String]?
         /// What the application asks; empty in mode direct.
         public var scopes: [Swift.String]
+        /// new_password: the password that passed was set by somebody else. signin/new-password takes the person's own.
         public var state: State
         public var transaction: Swift.String
         /// Only in the answer of signin/start. Send it with every later call for this transaction.
         public var transactionSecret: Swift.String?
         public var ways: Ways
-        public init(client v_client: Client, mode v_mode: Mode, registration v_registration: Registration, scopes v_scopes: [Swift.String], state v_state: State, transaction v_transaction: Swift.String, transactionSecret v_transactionSecret: Swift.String? = nil, ways v_ways: Ways) {
+        public init(client v_client: Client, mode v_mode: Mode, registration v_registration: Registration, scopeTexts v_scopeTexts: [Swift.String: Swift.String]? = nil, scopes v_scopes: [Swift.String], state v_state: State, transaction v_transaction: Swift.String, transactionSecret v_transactionSecret: Swift.String? = nil, ways v_ways: Ways) {
             self.client = v_client
             self.mode = v_mode
             self.registration = v_registration
+            self.scopeTexts = v_scopeTexts
             self.scopes = v_scopes
             self.state = v_state
             self.transaction = v_transaction
@@ -2183,6 +2331,7 @@ public enum HeimdallRaw {
             case client = "client"
             case mode = "mode"
             case registration = "registration"
+            case scopeTexts = "scope_texts"
             case scopes = "scopes"
             case state = "state"
             case transaction = "transaction"
@@ -2218,11 +2367,13 @@ public enum HeimdallRaw {
             public static let invite = Self(rawValue: "invite")
             public static let `open` = Self(rawValue: "open")
         }
+        /// new_password: the password that passed was set by somebody else. signin/new-password takes the person's own.
         public struct State: Swift.RawRepresentable, Swift.Codable, Swift.Sendable, Swift.Hashable {
             public var rawValue: Swift.String
             public init(rawValue: Swift.String) { self.rawValue = rawValue }
             public static let firstFactor = Self(rawValue: "first_factor")
             public static let secondFactor = Self(rawValue: "second_factor")
+            public static let newPassword = Self(rawValue: "new_password")
             public static let verifyEmail = Self(rawValue: "verify_email")
             public static let consent = Self(rawValue: "consent")
             public static let ready = Self(rawValue: "ready")
@@ -2335,17 +2486,21 @@ public enum HeimdallRaw {
         public struct SignIn: Odin.RawModel {
             public var passkeys: Swift.Int
             public var password: Swift.Bool
+            /// Somebody else set the password, and it still waits for its first use.
+            public var passwordGiven: Swift.Bool
             public var providers: [Swift.String]
             public var totp: Swift.Bool
-            public init(passkeys v_passkeys: Swift.Int, password v_password: Swift.Bool, providers v_providers: [Swift.String], totp v_totp: Swift.Bool) {
+            public init(passkeys v_passkeys: Swift.Int, password v_password: Swift.Bool, passwordGiven v_passwordGiven: Swift.Bool, providers v_providers: [Swift.String], totp v_totp: Swift.Bool) {
                 self.passkeys = v_passkeys
                 self.password = v_password
+                self.passwordGiven = v_passwordGiven
                 self.providers = v_providers
                 self.totp = v_totp
             }
             enum CodingKeys: Swift.String, Swift.CodingKey {
                 case passkeys = "passkeys"
                 case password = "password"
+                case passwordGiven = "password_given"
                 case providers = "providers"
                 case totp = "totp"
             }
@@ -2497,7 +2652,7 @@ public enum HeimdallRaw {
         return try await http.send(request).json(([Swift.String: Odin.JSONValue]).self)
     }
 
-    /// Make an account. Without a password a link to set one is mailed. Attributes and groups also need users.write.
+    /// Make an account. Without a password a link to set one is mailed. Attributes and groups also need users.write. brokkr_publish is written by a signed-in person only, never by a key, and by a manager only with the right for it.
     public static func addUser(over http: any Odin.RawHTTP, body p_body: AddUserBody) async throws -> HeimdallRaw.User {
         var request = Odin.RawRequest(method: "POST", path: "/heimdall/v1/users")
         request.body = try Odin.RawBody.json(p_body)
@@ -2539,11 +2694,19 @@ public enum HeimdallRaw {
         return try await http.send(request).json((ChangeProviderAnswer).self)
     }
 
-    /// Change a user over a version. Suspending ends every sign-in and stops the keys.
+    /// Change a user over a version. Suspending ends every sign-in and stops the keys. brokkr_publish is written by a signed-in person only, never by a key, and by a manager only with the right for it.
     public static func changeUser(over http: any Odin.RawHTTP, id p_id: Swift.String, body p_body: ChangeUserBody) async throws -> HeimdallRaw.User {
         var request = Odin.RawRequest(method: "PATCH", path: "/heimdall/v1/users/\(try Odin.PathValue.encode(p_id))")
         request.body = try Odin.RawBody.json(p_body)
         return try await http.send(request).json((HeimdallRaw.User).self)
+    }
+
+    /// Choose a password in place of one that somebody else set, and go on with the sign-in.
+    /// A refused password is 400 with the details field, min, max and reason: password_rules, or same_password for the one that was given.
+    public static func chooseNewPassword(over http: any Odin.RawHTTP, body p_body: ChooseNewPasswordBody) async throws -> HeimdallRaw.Transaction {
+        var request = Odin.RawRequest(method: "POST", path: "/heimdall/v1/signin/new-password")
+        request.body = try Odin.RawBody.json(p_body)
+        return try await http.send(request).json((HeimdallRaw.Transaction).self)
     }
 
     /// Confirm the secret. Answers the recovery codes, once.
@@ -2578,7 +2741,7 @@ public enum HeimdallRaw {
         return try await http.send(request).json((CreateInviteAnswer).self)
     }
 
-    /// Make a key of the installation. A signed-in member with heimdall.keys.write who holds every scope asked for.
+    /// Make a key of the installation. A signed-in member with heimdall.keys.write who holds every scope asked for. brokkr.offer needs act_for_user beside it.
     public static func createKey(over http: any Odin.RawHTTP, body p_body: CreateKeyBody) async throws -> CreateKeyAnswer {
         var request = Odin.RawRequest(method: "POST", path: "/heimdall/v1/keys")
         request.body = try Odin.RawBody.json(p_body)
@@ -2737,6 +2900,18 @@ public enum HeimdallRaw {
         return try await http.send(request).json((ListInvitesAnswer).self)
     }
 
+    /// What installation keys belong to, by name, each with the number of its keys that work. These are no clients that sign people in. A signed-in member with heimdall.keys.read.
+    public static func listKeyClients(over http: any Odin.RawHTTP) async throws -> ListKeyClientsAnswer {
+        let request = Odin.RawRequest(method: "GET", path: "/heimdall/v1/key-clients")
+        return try await http.send(request).json((ListKeyClientsAnswer).self)
+    }
+
+    /// Every scope a key of the installation may hold, by name, with the roles that may give it. A signed-in member with heimdall.keys.read.
+    public static func listKeyScopes(over http: any Odin.RawHTTP) async throws -> ListKeyScopesAnswer {
+        let request = Odin.RawRequest(method: "GET", path: "/heimdall/v1/key-scopes")
+        return try await http.send(request).json((ListKeyScopesAnswer).self)
+    }
+
     /// The keys, newest first. No key's string is ever listed. A signed-in member with heimdall.keys.read.
     public static func listKeys(over http: any Odin.RawHTTP, owner p_owner: ListKeysOwner? = nil, cursor p_cursor: Swift.String? = nil, limit p_limit: Swift.Int? = nil) async throws -> ListKeysAnswer {
         var query: [Foundation.URLQueryItem] = []
@@ -2869,6 +3044,13 @@ public enum HeimdallRaw {
         return try await http.send(request).json((HeimdallRaw.Tokens).self)
     }
 
+    /// The signed-in person proves again who they are, with one of the two; with the code or a recovery code where the account has one. It begins no session.
+    public static func prove(over http: any Odin.RawHTTP, body p_body: ProveBody) async throws {
+        var request = Odin.RawRequest(method: "POST", path: "/heimdall/v1/me/proof")
+        request.body = try Odin.RawBody.json(p_body)
+        _ = try await http.send(request)
+    }
+
     /// Give a user a role or change it. Never the role owner. A lowered role ends the sessions.
     public static func putMember(over http: any Odin.RawHTTP, id p_id: Swift.String, body p_body: PutMemberBody) async throws -> PutMemberAnswer {
         var request = Odin.RawRequest(method: "PUT", path: "/heimdall/v1/members/\(try Odin.PathValue.encode(p_id))")
@@ -2908,6 +3090,12 @@ public enum HeimdallRaw {
         if let p_body {
             request.body = try Odin.RawBody.json(p_body)
         }
+        _ = try await http.send(request)
+    }
+
+    /// Remove a key client that has no key that works. Its id is never used again. An owner or an administrator.
+    public static func removeKeyClient(over http: any Odin.RawHTTP, id p_id: Swift.String) async throws {
+        let request = Odin.RawRequest(method: "DELETE", path: "/heimdall/v1/key-clients/\(try Odin.PathValue.encode(p_id))")
         _ = try await http.send(request)
     }
 
@@ -3010,6 +3198,12 @@ public enum HeimdallRaw {
     public static func showMe(over http: any Odin.RawHTTP) async throws -> ShowMeAnswer {
         let request = Odin.RawRequest(method: "GET", path: "/heimdall/v1/me")
         return try await http.send(request).json((ShowMeAnswer).self)
+    }
+
+    /// When the person last proved who they are, and what they can prove it with again.
+    public static func showProof(over http: any Odin.RawHTTP) async throws -> ShowProofAnswer {
+        let request = Odin.RawRequest(method: "GET", path: "/heimdall/v1/me/proof")
+        return try await http.send(request).json((ShowProofAnswer).self)
     }
 
     /// One user.

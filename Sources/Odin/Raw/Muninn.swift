@@ -726,14 +726,19 @@ public enum MuninnRaw {
 
     public struct DeleteSpaceCollectionItemsAnswer: Odin.RawModel {
         public var commit: Swift.Int
-        public var deleted: Swift.Int
-        public init(commit v_commit: Swift.Int, deleted v_deleted: Swift.Int) {
+        public var deleted: Swift.Int?
+        public init(commit v_commit: Swift.Int, deleted v_deleted: Swift.Int?) {
             self.commit = v_commit
             self.deleted = v_deleted
         }
         enum CodingKeys: Swift.String, Swift.CodingKey {
             case commit = "commit"
             case deleted = "deleted"
+        }
+        public func encode(to encoder: any Swift.Encoder) throws {
+            var c = encoder.container(keyedBy: CodingKeys.self)
+            try c.encode(commit, forKey: .commit)
+            try c.encode(deleted, forKey: .deleted)
         }
     }
 
@@ -2007,10 +2012,10 @@ public enum MuninnRaw {
 
     public struct SqlChanged: Odin.RawModel {
         /// rows that the statements changed themselves, without those of triggers
-        public var changed: Swift.Int
+        public var changed: Swift.Int?
         public var commit: Swift.Int
         public var version: Swift.Int
-        public init(changed v_changed: Swift.Int, commit v_commit: Swift.Int, version v_version: Swift.Int) {
+        public init(changed v_changed: Swift.Int?, commit v_commit: Swift.Int, version v_version: Swift.Int) {
             self.changed = v_changed
             self.commit = v_commit
             self.version = v_version
@@ -2019,6 +2024,12 @@ public enum MuninnRaw {
             case changed = "changed"
             case commit = "commit"
             case version = "version"
+        }
+        public func encode(to encoder: any Swift.Encoder) throws {
+            var c = encoder.container(keyedBy: CodingKeys.self)
+            try c.encode(changed, forKey: .changed)
+            try c.encode(commit, forKey: .commit)
+            try c.encode(version, forKey: .version)
         }
     }
 
@@ -3021,7 +3032,7 @@ public enum MuninnRaw {
     }
 
     /// Make a shared space.
-    /// For a member, or a key, with muninn.shared.manage. name and read are needed. A name that is taken is 409 version_conflict. A group that is not there, or a group that may write and not read, is 400 invalid_request with field, reason and groups. While Muninn cannot tell which groups there are, a list that names groups is 503 store_unavailable. After another error the same request a little later finishes what was begun.
+    /// For a member, or a key, with muninn.shared.manage. name and read are needed. A name that is taken is 409 version_conflict. While another request makes a space of that name it is 503 store_unavailable with reason busy. A group that is not there, or a group that may write and not read, is 400 invalid_request with field, reason and groups. While Muninn cannot tell which groups there are, a list that names groups is 503 store_unavailable. At most 1,000 that are not removed: one more is 400 invalid_request with reason too_many and max. After another error the same request a little later finishes what was begun.
     public static func createSharedSpace(over http: any Odin.RawHTTP, body p_body: MuninnRaw.SharedSpaceRequest) async throws -> MuninnRaw.SharedSpace {
         var request = Odin.RawRequest(method: "POST", path: "/muninn/v1/admin/shared")
         request.body = try Odin.RawBody.json(p_body)
@@ -3111,8 +3122,12 @@ public enum MuninnRaw {
 
     /// A new draft. A template has one at a time.
     /// For a member, or a key, with muninn.config.write. A step is folder, note, table, collection, sql (path, statements, unless) or move (from, to). No step drops or deletes; a refused one is 400 invalid_request with step and reason.
-    public static func createTemplateVersion(over http: any Odin.RawHTTP, id p_id: Swift.String, body p_body: CreateTemplateVersionBody) async throws -> CreateTemplateVersionAnswer {
-        var request = Odin.RawRequest(method: "POST", path: "/muninn/v1/admin/templates/\(try Odin.PathValue.encode(p_id))/versions")
+    /// - idempotencyKey:
+    /// a repeat within 24 hours gets the first answer; with it the answer leaves out the steps
+    public static func createTemplateVersion(over http: any Odin.RawHTTP, id p_id: Swift.String, idempotencyKey p_idempotencyKey: Swift.String? = nil, body p_body: CreateTemplateVersionBody) async throws -> CreateTemplateVersionAnswer {
+        var headers: [Swift.String: Swift.String] = [:]
+        if let p_idempotencyKey { headers["Idempotency-Key"] = p_idempotencyKey }
+        var request = Odin.RawRequest(method: "POST", path: "/muninn/v1/admin/templates/\(try Odin.PathValue.encode(p_id))/versions", headers: headers, idempotent: true)
         request.body = try Odin.RawBody.json(p_body)
         return try await http.send(request).json((CreateTemplateVersionAnswer).self)
     }
@@ -3148,7 +3163,7 @@ public enum MuninnRaw {
     /// - collection:
     /// a col_ id, or path: and the path, percent-encoded with its slashes: the way to delete a damaged collection
     /// - idempotencyKey:
-    /// a repeated request with it gets the first answer
+    /// a repeat within 24 hours gets the first answer, finishes a removal that broke off, and leaves alone a collection that was made at the path since
     public static func deleteSpaceCollection(over http: any Odin.RawHTTP, space p_space: Swift.String, collection p_collection: Swift.String, idempotencyKey p_idempotencyKey: Swift.String? = nil) async throws -> DeleteSpaceCollectionAnswer {
         var headers: [Swift.String: Swift.String] = [:]
         if let p_idempotencyKey { headers["Idempotency-Key"] = p_idempotencyKey }
@@ -3163,7 +3178,7 @@ public enum MuninnRaw {
     /// - collection:
     /// a col_ id
     /// - idempotencyKey:
-    /// a repeated request with it gets the first answer
+    /// a repeat within 24 hours deletes nothing more and gets the first answer; deleted is null when only the commit is known any more
     public static func deleteSpaceCollectionItems(over http: any Odin.RawHTTP, space p_space: Swift.String, collection p_collection: Swift.String, idempotencyKey p_idempotencyKey: Swift.String? = nil, body p_body: MuninnRaw.ItemsDelete) async throws -> DeleteSpaceCollectionItemsAnswer {
         var headers: [Swift.String: Swift.String] = [:]
         if let p_idempotencyKey { headers["Idempotency-Key"] = p_idempotencyKey }
@@ -3198,6 +3213,8 @@ public enum MuninnRaw {
     /// me, a usr_ id or a spc_ id
     /// - id:
     /// a mem_ id
+    /// - idempotencyKey:
+    /// a repeat within 24 hours answers 204 too
     public static func deleteSpaceMemory(over http: any Odin.RawHTTP, space p_space: Swift.String, id p_id: Swift.String, idempotencyKey p_idempotencyKey: Swift.String? = nil) async throws {
         var headers: [Swift.String: Swift.String] = [:]
         if let p_idempotencyKey { headers["Idempotency-Key"] = p_idempotencyKey }
@@ -3226,7 +3243,7 @@ public enum MuninnRaw {
     /// - space:
     /// me, a usr_ id or a spc_ id
     /// - idempotencyKey:
-    /// a repeated request with it gets the first answer
+    /// a repeat within 24 hours changes nothing again and gets the first answer; changed is null when only the commit is known any more
     public static func execSpaceSql(over http: any Odin.RawHTTP, space p_space: Swift.String, idempotencyKey p_idempotencyKey: Swift.String? = nil, body p_body: MuninnRaw.SqlExec) async throws -> MuninnRaw.SqlChanged {
         var headers: [Swift.String: Swift.String] = [:]
         if let p_idempotencyKey { headers["Idempotency-Key"] = p_idempotencyKey }

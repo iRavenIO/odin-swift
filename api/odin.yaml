@@ -589,6 +589,64 @@
         }
       }
     },
+    "/odin/v1/products": {
+      "get": {
+        "operationId": "getProducts",
+        "summary": "Which optional products are on. Public, cacheable for 5 minutes. Only a false that was read means off; an answer that cannot be read means unknown, and a client that enforces policy must then close.",
+        "responses": {
+          "200": {
+            "description": "The optional products",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Products"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_token or invalid_key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "cache_unavailable or store_unavailable: the answer is not known, which never means off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/odin/v1/settings": {
       "get": {
         "operationId": "listSettings",
@@ -756,7 +814,7 @@
       },
       "put": {
         "operationId": "putSetting",
-        "summary": "Writes a setting over the version if_version names, 0 for one never written. Needs odin.settings.write and the write_role of the setting. A field of a resource (odin.resource.*) is refused: PUT /odin/v1/resources/{name} writes it.",
+        "summary": "Writes a setting over the version if_version names, 0 for one never written. Needs odin.settings.write and the write_role of the setting. A field of a resource (odin.resource.*) is refused: PUT /odin/v1/resources/{name} writes it. Unless the setting changes only looks or words, this needs a proof of the person less than 10 minutes old: else forbidden with the reason sign_in_again, the route of Heimdall that takes a proof in proof_at and help in words, or with the reason heimdall_too_old when the token cannot say it.",
         "parameters": [
           {
             "name": "name",
@@ -872,7 +930,7 @@
       },
       "delete": {
         "operationId": "deleteSetting",
-        "summary": "Takes a setting back to its default. Needs odin.settings.write and the write_role of the setting. Of a resource (odin.resource.*) only the field that switches it off is taken back, endpoint of a store and host of mail; every other field answers 403 forbidden.",
+        "summary": "Takes a setting back to its default. Needs odin.settings.write and the write_role of the setting. Of a resource (odin.resource.*) only the field that switches it off is taken back, endpoint of a store and host of mail; every other field answers 403 forbidden. A recent proof is asked for as by PUT.",
         "parameters": [
           {
             "name": "name",
@@ -1184,7 +1242,7 @@
     "/odin/v1/resources/{name}": {
       "put": {
         "operationId": "putResource",
-        "summary": "Test, and save only when the test passed. Every field that is not locked; a secret left out stays as it is. Needs odin.resources.write.",
+        "summary": "Test, and save only when the test passed. Every field that is not locked; a secret left out stays as it is. Needs odin.resources.write. Needs a recent proof, as PUT of a setting does.",
         "parameters": [
           {
             "name": "name",
@@ -2231,7 +2289,7 @@
       },
       "post": {
         "operationId": "createWebhook",
-        "summary": "Makes an endpoint. The secret is in this answer only. Needs odin.webhooks.write.",
+        "summary": "Makes an endpoint. The secret is in this answer only. Needs odin.webhooks.write and a recent proof, as PUT of a setting does.",
         "requestBody": {
           "required": true,
           "content": {
@@ -2329,7 +2387,7 @@
             }
           }
         ],
-        "summary": "Changes the address, the types or the switch over the version that was read. Switching on clears failing_since. Needs odin.webhooks.write.",
+        "summary": "Changes the address, the types or the switch over the version that was read. Switching on clears failing_since. Needs odin.webhooks.write, and a recent proof unless it only switches off or changes nothing.",
         "requestBody": {
           "required": true,
           "content": {
@@ -2435,7 +2493,7 @@
             }
           }
         ],
-        "summary": "Removes an endpoint. Needs odin.webhooks.write.",
+        "summary": "Removes an endpoint and the list of its deliveries. Needs odin.webhooks.write and a recent proof.",
         "responses": {
           "204": {
             "description": "Removed"
@@ -2506,7 +2564,7 @@
             }
           }
         ],
-        "summary": "Replaces the secret. The old one stops at once. Needs odin.webhooks.write.",
+        "summary": "Replaces the secret. The old one stops at once. Needs odin.webhooks.write and a recent proof.",
         "responses": {
           "200": {
             "description": "The new secret, shown once",
@@ -2942,6 +3000,34 @@
   },
   "components": {
     "schemas": {
+      "Products": {
+        "type": "object",
+        "required": [
+          "forseti",
+          "brokkr"
+        ],
+        "description": "The optional products by name. More can come.",
+        "properties": {
+          "forseti": {
+            "$ref": "#/components/schemas/Product"
+          },
+          "brokkr": {
+            "$ref": "#/components/schemas/Product"
+          }
+        }
+      },
+      "Product": {
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the installation has the product"
+          }
+        }
+      },
       "Event": {
         "type": "object",
         "required": [
@@ -3290,6 +3376,7 @@
                 "huginn",
                 "saga",
                 "muninn",
+                "vor",
                 "yggdrasil",
                 "draupnir"
               ]
@@ -3662,10 +3749,8 @@
               "secret"
             ]
           },
-          "value": {
-          },
-          "default": {
-          },
+          "value": {},
+          "default": {},
           "limits": {
             "$ref": "#/components/schemas/Limits"
           },
@@ -3722,8 +3807,7 @@
           "if_version"
         ],
         "properties": {
-          "value": {
-          },
+          "value": {},
           "if_version": {
             "type": "integer"
           }

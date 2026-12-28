@@ -285,6 +285,79 @@ public enum SagaRaw {
         }
     }
 
+    public struct ComparisonResult: Odin.RawModel {
+        /// a result needs a share of 1 in this many or less
+        public var bar: Swift.Int
+        public var cases: Swift.Int
+        /// cases on which the second version scored higher
+        public var higher: Swift.Int
+        public var leftOut: Swift.Int
+        public var lower: Swift.Int
+        /// if both versions were equally good a result this far to one side or the other would come up 1 time in this many
+        public var oneIn: Swift.Int
+        public var result: Result
+        public var same: Swift.Int
+        public var sentences: [Swift.String]
+        /// what the counted score comes from
+        public var source: Source
+        public init(bar v_bar: Swift.Int, cases v_cases: Swift.Int, higher v_higher: Swift.Int, leftOut v_leftOut: Swift.Int, lower v_lower: Swift.Int, oneIn v_oneIn: Swift.Int, result v_result: Result, same v_same: Swift.Int, sentences v_sentences: [Swift.String], source v_source: Source) {
+            self.bar = v_bar
+            self.cases = v_cases
+            self.higher = v_higher
+            self.leftOut = v_leftOut
+            self.lower = v_lower
+            self.oneIn = v_oneIn
+            self.result = v_result
+            self.same = v_same
+            self.sentences = v_sentences
+            self.source = v_source
+        }
+        enum CodingKeys: Swift.String, Swift.CodingKey {
+            case bar = "bar"
+            case cases = "cases"
+            case higher = "higher"
+            case leftOut = "left_out"
+            case lower = "lower"
+            case oneIn = "one_in"
+            case result = "result"
+            case same = "same"
+            case sentences = "sentences"
+            case source = "source"
+        }
+        public struct Result: Swift.RawRepresentable, Swift.Codable, Swift.Sendable, Swift.Hashable {
+            public var rawValue: Swift.String
+            public init(rawValue: Swift.String) { self.rawValue = rawValue }
+            public static let better = Self(rawValue: "better")
+            public static let worse = Self(rawValue: "worse")
+            public static let notShown = Self(rawValue: "not_shown")
+            public static let tooFew = Self(rawValue: "too_few")
+        }
+        /// what the counted score comes from
+        public struct Source: Swift.RawRepresentable, Swift.Codable, Swift.Sendable, Swift.Hashable {
+            public var rawValue: Swift.String
+            public init(rawValue: Swift.String) { self.rawValue = rawValue }
+            public static let judgeUnchecked = Self(rawValue: "judge_unchecked")
+            public static let check = Self(rawValue: "check")
+        }
+    }
+
+    public struct ComparisonSide: Odin.RawModel {
+        /// the mean length of the answers in characters
+        public var answerChars: Swift.Double
+        public var credits: Swift.Int
+        public var experiments: [Swift.String]
+        public init(answerChars v_answerChars: Swift.Double, credits v_credits: Swift.Int, experiments v_experiments: [Swift.String]) {
+            self.answerChars = v_answerChars
+            self.credits = v_credits
+            self.experiments = v_experiments
+        }
+        enum CodingKeys: Swift.String, Swift.CodingKey {
+            case answerChars = "answer_chars"
+            case credits = "credits"
+            case experiments = "experiments"
+        }
+    }
+
     public struct CreateMediaTicketAnswer: Odin.RawModel {
         public var expiresAt: Swift.String
         public var url: Swift.String
@@ -343,39 +416,48 @@ public enum SagaRaw {
     public struct Dataset: Odin.RawModel {
         public var description: Swift.String
         public var editVersion: Swift.Int
+        public var heldOut: SagaRaw.Parts?
         public var id: Swift.String
         public var items: Swift.Int
         public var name: Swift.String
+        public var sizes: SagaRaw.DatasetSizes?
         public var version: Swift.Int
-        public init(description v_description: Swift.String, editVersion v_editVersion: Swift.Int, id v_id: Swift.String, items v_items: Swift.Int, name v_name: Swift.String, version v_version: Swift.Int) {
+        public init(description v_description: Swift.String, editVersion v_editVersion: Swift.Int, heldOut v_heldOut: SagaRaw.Parts? = nil, id v_id: Swift.String, items v_items: Swift.Int, name v_name: Swift.String, sizes v_sizes: SagaRaw.DatasetSizes? = nil, version v_version: Swift.Int) {
             self.description = v_description
             self.editVersion = v_editVersion
+            self.heldOut = v_heldOut
             self.id = v_id
             self.items = v_items
             self.name = v_name
+            self.sizes = v_sizes
             self.version = v_version
         }
         enum CodingKeys: Swift.String, Swift.CodingKey {
             case description = "description"
             case editVersion = "edit_version"
+            case heldOut = "held_out"
             case id = "id"
             case items = "items"
             case name = "name"
+            case sizes = "sizes"
             case version = "version"
         }
     }
 
     public struct DatasetChange: Odin.RawModel {
         public var description: Swift.String?
+        public var heldOut: SagaRaw.Parts?
         public var name: Swift.String?
         public var version: Swift.Int
-        public init(description v_description: Swift.String? = nil, name v_name: Swift.String? = nil, version v_version: Swift.Int) {
+        public init(description v_description: Swift.String? = nil, heldOut v_heldOut: SagaRaw.Parts? = nil, name v_name: Swift.String? = nil, version v_version: Swift.Int) {
             self.description = v_description
+            self.heldOut = v_heldOut
             self.name = v_name
             self.version = v_version
         }
         enum CodingKeys: Swift.String, Swift.CodingKey {
             case description = "description"
+            case heldOut = "held_out"
             case name = "name"
             case version = "version"
         }
@@ -386,15 +468,18 @@ public enum SagaRaw {
         public var expected: Odin.JSONValue
         public var fromSpan: Swift.String
         public var fromTrace: Swift.String
+        /// a hash that items of one session or one question share
+        public var group: Swift.String
         public var id: Swift.String
         public var input: Odin.JSONValue
         public var meta: [Swift.String: Odin.JSONValue]
         public var version: Swift.Int
-        public init(addedAt v_addedAt: Swift.String, expected v_expected: Odin.JSONValue, fromSpan v_fromSpan: Swift.String, fromTrace v_fromTrace: Swift.String, id v_id: Swift.String, input v_input: Odin.JSONValue, meta v_meta: [Swift.String: Odin.JSONValue], version v_version: Swift.Int) {
+        public init(addedAt v_addedAt: Swift.String, expected v_expected: Odin.JSONValue, fromSpan v_fromSpan: Swift.String, fromTrace v_fromTrace: Swift.String, group v_group: Swift.String, id v_id: Swift.String, input v_input: Odin.JSONValue, meta v_meta: [Swift.String: Odin.JSONValue], version v_version: Swift.Int) {
             self.addedAt = v_addedAt
             self.expected = v_expected
             self.fromSpan = v_fromSpan
             self.fromTrace = v_fromTrace
+            self.group = v_group
             self.id = v_id
             self.input = v_input
             self.meta = v_meta
@@ -405,6 +490,7 @@ public enum SagaRaw {
             case expected = "expected"
             case fromSpan = "from_span"
             case fromTrace = "from_trace"
+            case group = "group"
             case id = "id"
             case input = "input"
             case meta = "meta"
@@ -452,6 +538,23 @@ public enum SagaRaw {
         }
     }
 
+    /// Only in the answer about one dataset, and not while items have no group. all stands there without a held-out part, the others with one.
+    public struct DatasetSizes: Odin.RawModel {
+        public var all: SagaRaw.PartSize?
+        public var heldOut: SagaRaw.PartSize?
+        public var rest: SagaRaw.PartSize?
+        public init(all v_all: SagaRaw.PartSize? = nil, heldOut v_heldOut: SagaRaw.PartSize? = nil, rest v_rest: SagaRaw.PartSize? = nil) {
+            self.all = v_all
+            self.heldOut = v_heldOut
+            self.rest = v_rest
+        }
+        enum CodingKeys: Swift.String, Swift.CodingKey {
+            case all = "all"
+            case heldOut = "held_out"
+            case rest = "rest"
+        }
+    }
+
     public struct Detector: Swift.RawRepresentable, Swift.Codable, Swift.Sendable, Swift.Hashable {
         public var rawValue: Swift.String
         public init(rawValue: Swift.String) { self.rawValue = rawValue }
@@ -471,32 +574,43 @@ public enum SagaRaw {
         public var datasetVersion: Swift.Int
         public var done: Swift.Int
         public var failed: Swift.Int
+        /// it takes exactly the held-out part of the dataset
+        public var heldOut: Swift.Bool
         public var id: Swift.String
         public var judges: [Swift.String]
+        /// the items of the held-out part that it left because it asked for no parts
+        public var leftOut: Swift.Int
         public var madeBy: Swift.String
         public var name: Swift.String
         public var nextCursor: Swift.String?
+        public var parts: SagaRaw.Parts?
         /// why it failed
         public var reason: Reason
         public var rows: [SagaRaw.ExperimentRow]?
         public var settings: SagaRaw.CallSettings
+        public var skipped: SagaRaw.Skipped?
         public var state: State
         public var target: SagaRaw.Target
+        /// the items to run; one that is left out stops counting when the run comes to it
         public var total: Swift.Int
-        public init(createdAt v_createdAt: Swift.String, dataset v_dataset: Swift.String, datasetVersion v_datasetVersion: Swift.Int, done v_done: Swift.Int, failed v_failed: Swift.Int, id v_id: Swift.String, judges v_judges: [Swift.String], madeBy v_madeBy: Swift.String, name v_name: Swift.String, nextCursor v_nextCursor: Swift.String? = nil, reason v_reason: Reason, rows v_rows: [SagaRaw.ExperimentRow]? = nil, settings v_settings: SagaRaw.CallSettings, state v_state: State, target v_target: SagaRaw.Target, total v_total: Swift.Int) {
+        public init(createdAt v_createdAt: Swift.String, dataset v_dataset: Swift.String, datasetVersion v_datasetVersion: Swift.Int, done v_done: Swift.Int, failed v_failed: Swift.Int, heldOut v_heldOut: Swift.Bool, id v_id: Swift.String, judges v_judges: [Swift.String], leftOut v_leftOut: Swift.Int, madeBy v_madeBy: Swift.String, name v_name: Swift.String, nextCursor v_nextCursor: Swift.String? = nil, parts v_parts: SagaRaw.Parts? = nil, reason v_reason: Reason, rows v_rows: [SagaRaw.ExperimentRow]? = nil, settings v_settings: SagaRaw.CallSettings, skipped v_skipped: SagaRaw.Skipped? = nil, state v_state: State, target v_target: SagaRaw.Target, total v_total: Swift.Int) {
             self.createdAt = v_createdAt
             self.dataset = v_dataset
             self.datasetVersion = v_datasetVersion
             self.done = v_done
             self.failed = v_failed
+            self.heldOut = v_heldOut
             self.id = v_id
             self.judges = v_judges
+            self.leftOut = v_leftOut
             self.madeBy = v_madeBy
             self.name = v_name
             self.nextCursor = v_nextCursor
+            self.parts = v_parts
             self.reason = v_reason
             self.rows = v_rows
             self.settings = v_settings
+            self.skipped = v_skipped
             self.state = v_state
             self.target = v_target
             self.total = v_total
@@ -507,14 +621,18 @@ public enum SagaRaw {
             case datasetVersion = "dataset_version"
             case done = "done"
             case failed = "failed"
+            case heldOut = "held_out"
             case id = "id"
             case judges = "judges"
+            case leftOut = "left_out"
             case madeBy = "made_by"
             case name = "name"
             case nextCursor = "next_cursor"
+            case parts = "parts"
             case reason = "reason"
             case rows = "rows"
             case settings = "settings"
+            case skipped = "skipped"
             case state = "state"
             case target = "target"
             case total = "total"
@@ -630,17 +748,26 @@ public enum SagaRaw {
     }
 
     public struct ExperimentsCompared: Odin.RawModel {
+        public var after: SagaRaw.ComparisonSide?
+        public var before: SagaRaw.ComparisonSide?
         public var differ: [SagaRaw.ExperimentDiffers]
         public var experiments: [SagaRaw.ExperimentSide]
+        public var result: SagaRaw.ComparisonResult?
         public var truncated: Swift.Bool?
-        public init(differ v_differ: [SagaRaw.ExperimentDiffers], experiments v_experiments: [SagaRaw.ExperimentSide], truncated v_truncated: Swift.Bool? = nil) {
+        public init(after v_after: SagaRaw.ComparisonSide? = nil, before v_before: SagaRaw.ComparisonSide? = nil, differ v_differ: [SagaRaw.ExperimentDiffers], experiments v_experiments: [SagaRaw.ExperimentSide], result v_result: SagaRaw.ComparisonResult? = nil, truncated v_truncated: Swift.Bool? = nil) {
+            self.after = v_after
+            self.before = v_before
             self.differ = v_differ
             self.experiments = v_experiments
+            self.result = v_result
             self.truncated = v_truncated
         }
         enum CodingKeys: Swift.String, Swift.CodingKey {
+            case after = "after"
+            case before = "before"
             case differ = "differ"
             case experiments = "experiments"
+            case result = "result"
             case truncated = "truncated"
         }
     }
@@ -793,6 +920,13 @@ public enum SagaRaw {
         public static let v1 = Self(rawValue: "1")
     }
 
+    public struct GetExperimentsCompareBetter: Swift.RawRepresentable, Swift.Codable, Swift.Sendable, Swift.Hashable {
+        public var rawValue: Swift.String
+        public init(rawValue: Swift.String) { self.rawValue = rawValue }
+        public static let higher = Self(rawValue: "higher")
+        public static let lower = Self(rawValue: "lower")
+    }
+
     public struct GetLiveStatus: Swift.RawRepresentable, Swift.Codable, Swift.Sendable, Swift.Hashable {
         public var rawValue: Swift.String
         public init(rawValue: Swift.String) { self.rawValue = rawValue }
@@ -832,9 +966,11 @@ public enum SagaRaw {
         public var modelName: Swift.String
         public var name: Swift.String
         public var pausedUntil: Swift.String?
+        /// Says that at least one answer of the last day was not one complete JSON object with a value and gave no score, and what can be done. It is null without such an answer and after a change of the judge.
+        public var problem: Swift.String?
         public var samplePercent: Swift.Int
         public var version: Swift.Int
-        public init(config v_config: Swift.String, enabled v_enabled: Swift.Bool, filter v_filter: SagaRaw.Filter, id v_id: Swift.String, instruction v_instruction: Swift.String, modelName v_modelName: Swift.String, name v_name: Swift.String, pausedUntil v_pausedUntil: Swift.String?, samplePercent v_samplePercent: Swift.Int, version v_version: Swift.Int) {
+        public init(config v_config: Swift.String, enabled v_enabled: Swift.Bool, filter v_filter: SagaRaw.Filter, id v_id: Swift.String, instruction v_instruction: Swift.String, modelName v_modelName: Swift.String, name v_name: Swift.String, pausedUntil v_pausedUntil: Swift.String?, problem v_problem: Swift.String?, samplePercent v_samplePercent: Swift.Int, version v_version: Swift.Int) {
             self.config = v_config
             self.enabled = v_enabled
             self.filter = v_filter
@@ -843,6 +979,7 @@ public enum SagaRaw {
             self.modelName = v_modelName
             self.name = v_name
             self.pausedUntil = v_pausedUntil
+            self.problem = v_problem
             self.samplePercent = v_samplePercent
             self.version = v_version
         }
@@ -855,6 +992,7 @@ public enum SagaRaw {
             case modelName = "model_name"
             case name = "name"
             case pausedUntil = "paused_until"
+            case problem = "problem"
             case samplePercent = "sample_percent"
             case version = "version"
         }
@@ -868,6 +1006,7 @@ public enum SagaRaw {
             try c.encode(modelName, forKey: .modelName)
             try c.encode(name, forKey: .name)
             try c.encode(pausedUntil, forKey: .pausedUntil)
+            try c.encode(problem, forKey: .problem)
             try c.encode(samplePercent, forKey: .samplePercent)
             try c.encode(version, forKey: .version)
         }
@@ -1162,28 +1301,35 @@ public enum SagaRaw {
 
     public struct NewDataset: Odin.RawModel {
         public var description: Swift.String?
+        public var heldOut: SagaRaw.Parts?
         public var name: Swift.String
-        public init(description v_description: Swift.String? = nil, name v_name: Swift.String) {
+        public init(description v_description: Swift.String? = nil, heldOut v_heldOut: SagaRaw.Parts? = nil, name v_name: Swift.String) {
             self.description = v_description
+            self.heldOut = v_heldOut
             self.name = v_name
         }
         enum CodingKeys: Swift.String, Swift.CodingKey {
             case description = "description"
+            case heldOut = "held_out"
             case name = "name"
         }
     }
 
     public struct NewDatasetItem: Odin.RawModel {
         public var expected: Odin.JSONValue?
+        /// items with the same text are one case; without it those with the same first question are
+        public var group: Swift.String?
         public var input: Odin.JSONValue
         public var meta: [Swift.String: Odin.JSONValue]?
-        public init(expected v_expected: Odin.JSONValue? = nil, input v_input: Odin.JSONValue, meta v_meta: [Swift.String: Odin.JSONValue]? = nil) {
+        public init(expected v_expected: Odin.JSONValue? = nil, group v_group: Swift.String? = nil, input v_input: Odin.JSONValue, meta v_meta: [Swift.String: Odin.JSONValue]? = nil) {
             self.expected = v_expected
+            self.group = v_group
             self.input = v_input
             self.meta = v_meta
         }
         enum CodingKeys: Swift.String, Swift.CodingKey {
             case expected = "expected"
+            case group = "group"
             case input = "input"
             case meta = "meta"
         }
@@ -1203,12 +1349,14 @@ public enum SagaRaw {
         public var dataset: Swift.String
         public var judges: [Swift.String]?
         public var name: Swift.String
+        public var parts: SagaRaw.Parts?
         public var settings: SagaRaw.CallSettings?
         public var target: SagaRaw.Target
-        public init(dataset v_dataset: Swift.String, judges v_judges: [Swift.String]? = nil, name v_name: Swift.String, settings v_settings: SagaRaw.CallSettings? = nil, target v_target: SagaRaw.Target) {
+        public init(dataset v_dataset: Swift.String, judges v_judges: [Swift.String]? = nil, name v_name: Swift.String, parts v_parts: SagaRaw.Parts? = nil, settings v_settings: SagaRaw.CallSettings? = nil, target v_target: SagaRaw.Target) {
             self.dataset = v_dataset
             self.judges = v_judges
             self.name = v_name
+            self.parts = v_parts
             self.settings = v_settings
             self.target = v_target
         }
@@ -1216,6 +1364,7 @@ public enum SagaRaw {
             case dataset = "dataset"
             case judges = "judges"
             case name = "name"
+            case parts = "parts"
             case settings = "settings"
             case target = "target"
         }
@@ -1610,6 +1759,36 @@ public enum SagaRaw {
 
     /// a name is 1 to 32 of a-z0-9_
     public typealias Pairs = [Swift.String: Swift.String]
+
+    public struct PartSize: Odin.RawModel {
+        public var groups: Swift.Int
+        public var items: Swift.Int
+        public var shows: SagaRaw.Shows
+        public init(groups v_groups: Swift.Int, items v_items: Swift.Int, shows v_shows: SagaRaw.Shows) {
+            self.groups = v_groups
+            self.items = v_items
+            self.shows = v_shows
+        }
+        enum CodingKeys: Swift.String, Swift.CodingKey {
+            case groups = "groups"
+            case items = "items"
+            case shows = "shows"
+        }
+    }
+
+    /// Some of the parts of a dataset, cut by group. The part of a group is the first 8 bytes of SHA-256 over the id of the dataset, a line feed and the group, read as a big-endian number, modulo of. testdata/parts.json has examples.
+    public struct Parts: Odin.RawModel {
+        public var of: Swift.Int
+        public var take: [Swift.Int]
+        public init(of v_of: Swift.Int, take v_take: [Swift.Int]) {
+            self.of = v_of
+            self.take = v_take
+        }
+        enum CodingKeys: Swift.String, Swift.CodingKey {
+            case of = "of"
+            case take = "take"
+        }
+    }
 
     public struct Point: Odin.RawModel {
         public var calls: Swift.Int
@@ -2646,6 +2825,57 @@ public enum SagaRaw {
         }
     }
 
+    /// How often a comparison on so many cases ends as better when the second version is much better, worked out by tools/enough. The rows are those of the largest number of cases that the part has, for one try a case and for two.
+    public struct Shows: Odin.RawModel {
+        public var rows: [RowsItem]
+        public var sentences: [Swift.String]
+        public init(rows v_rows: [RowsItem], sentences v_sentences: [Swift.String]) {
+            self.rows = v_rows
+            self.sentences = v_sentences
+        }
+        enum CodingKeys: Swift.String, Swift.CodingKey {
+            case rows = "rows"
+            case sentences = "sentences"
+        }
+        public struct RowsItem: Odin.RawModel {
+            public var cases: Swift.Int
+            public var from6To8: Swift.Double
+            /// the share when good answers rise from 7 to 9 in 10
+            public var from7To9: Swift.Double
+            public var tries: Swift.Int
+            public init(cases v_cases: Swift.Int, from6To8 v_from6To8: Swift.Double, from7To9 v_from7To9: Swift.Double, tries v_tries: Swift.Int) {
+                self.cases = v_cases
+                self.from6To8 = v_from6To8
+                self.from7To9 = v_from7To9
+                self.tries = v_tries
+            }
+            enum CodingKeys: Swift.String, Swift.CodingKey {
+                case cases = "cases"
+                case from6To8 = "from_6_to_8"
+                case from7To9 = "from_7_to_9"
+                case tries = "tries"
+            }
+        }
+    }
+
+    public struct Skipped: Odin.RawModel {
+        public var items: Swift.Int
+        public var reason: Reason
+        public init(items v_items: Swift.Int, reason v_reason: Reason) {
+            self.items = v_items
+            self.reason = v_reason
+        }
+        enum CodingKeys: Swift.String, Swift.CodingKey {
+            case items = "items"
+            case reason = "reason"
+        }
+        public struct Reason: Swift.RawRepresentable, Swift.Codable, Swift.Sendable, Swift.Hashable {
+            public var rawValue: Swift.String
+            public init(rawValue: Swift.String) { self.rawValue = rawValue }
+            public static let longerChat = Self(rawValue: "longer_chat")
+        }
+    }
+
     public struct Span: Odin.RawModel {
         public var at: Swift.String
         public var cached: Swift.Bool
@@ -2815,21 +3045,36 @@ public enum SagaRaw {
     }
 
     public struct Target: Odin.RawModel {
+        /// With a system text also runs the items whose chat is longer than one question
+        public var allItems: Swift.Bool?
+        /// With a system text the tools of an item and its form of the answer are removed from the call. true keeps them. An answer that calls a tool counts as no_answer.
+        public var keepTools: Swift.Bool?
         public var model: Swift.String?
         public var name: Swift.String?
         public var prompt: SagaRaw.TargetPrompt?
         public var provider: Swift.String?
-        public init(model v_model: Swift.String? = nil, name v_name: Swift.String? = nil, prompt v_prompt: SagaRaw.TargetPrompt? = nil, provider v_provider: Swift.String? = nil) {
+        public var system: SagaRaw.TargetSystem?
+        /// SHA-256 of the system text in hex
+        public var systemSha256: Swift.String?
+        public init(allItems v_allItems: Swift.Bool? = nil, keepTools v_keepTools: Swift.Bool? = nil, model v_model: Swift.String? = nil, name v_name: Swift.String? = nil, prompt v_prompt: SagaRaw.TargetPrompt? = nil, provider v_provider: Swift.String? = nil, system v_system: SagaRaw.TargetSystem? = nil, systemSha256 v_systemSha256: Swift.String? = nil) {
+            self.allItems = v_allItems
+            self.keepTools = v_keepTools
             self.model = v_model
             self.name = v_name
             self.prompt = v_prompt
             self.provider = v_provider
+            self.system = v_system
+            self.systemSha256 = v_systemSha256
         }
         enum CodingKeys: Swift.String, Swift.CodingKey {
+            case allItems = "all_items"
+            case keepTools = "keep_tools"
             case model = "model"
             case name = "name"
             case prompt = "prompt"
             case provider = "provider"
+            case system = "system"
+            case systemSha256 = "system_sha256"
         }
     }
 
@@ -2843,6 +3088,18 @@ public enum SagaRaw {
         enum CodingKeys: Swift.String, Swift.CodingKey {
             case name = "name"
             case version = "version"
+        }
+    }
+
+    /// The system text of every call, in place of the item's own. Not together with a prompt.
+    public struct TargetSystem: Odin.RawModel {
+        /// at most 64 KiB of UTF-8
+        public var text: Swift.String
+        public init(text v_text: Swift.String) {
+            self.text = v_text
+        }
+        enum CodingKeys: Swift.String, Swift.CodingKey {
+            case text = "text"
         }
     }
 
@@ -3289,7 +3546,7 @@ public enum SagaRaw {
     }
 
     /// A change of a dataset (saga.evals.write)
-    /// A field that is left out or null stays as it is.
+    /// A field that is left out or null stays as it is. The held-out part is named once: after that 409 held_out_fixed. While any experiment, also one removed since 0.7, took items that can be in the part, 409 held_out_seen; make a new dataset then.
     public static func changeDataset(over http: any Odin.RawHTTP, id p_id: Swift.String, body p_body: SagaRaw.DatasetChange) async throws -> SagaRaw.Dataset {
         var request = Odin.RawRequest(method: "PATCH", path: "/saga/v1/datasets/\(try Odin.PathValue.encode(p_id))")
         request.body = try Odin.RawBody.json(p_body)
@@ -3328,6 +3585,7 @@ public enum SagaRaw {
     }
 
     /// Lets an experiment go on; good rows stay (saga.evals.write)
+    /// Failed calls are made again. An item to which the model gave no answer is finished and is not asked again.
     public static func continueExperiment(over http: any Odin.RawHTTP, id p_id: Swift.String) async throws -> SagaRaw.Experiment {
         let request = Odin.RawRequest(method: "POST", path: "/saga/v1/experiments/\(try Odin.PathValue.encode(p_id))/continue")
         return try await http.send(request).json((SagaRaw.Experiment).self)
@@ -3357,7 +3615,7 @@ public enum SagaRaw {
     }
 
     /// Adds the calls that a filter selects (saga.evals.write, saga.traces.read and saga.content.read)
-    /// The last 24 hours when the filter names no range. A call that is an item already is not added again.
+    /// The last 24 hours when the filter names no range. A call that is an item already is not added again, and a call of an experiment or a judge is never added.
     public static func createDatasetItemsFromTrace(over http: any Odin.RawHTTP, id p_id: Swift.String, body p_body: SagaRaw.FromTraces) async throws -> SagaRaw.SpansAdded {
         var request = Odin.RawRequest(method: "POST", path: "/saga/v1/datasets/\(try Odin.PathValue.encode(p_id))/items/from-traces")
         request.body = try Odin.RawBody.json(p_body)
@@ -3365,6 +3623,7 @@ public enum SagaRaw {
     }
 
     /// A new experiment on the present version of a dataset (saga.evals.write)
+    /// Calls the target once for each item. No answer comes from a cache. With target.system each call has this text as its only system message, and an item whose chat is longer than one question is left out and counted in skipped. The answer has the digest of the text and not the text. In a dataset with a held-out part an experiment takes exactly that part or nothing of it, else 409 held_out_mixed; without parts it takes the rest and says in left_out how many items it left. 503 groups_not_ready while items from before the groups have none.
     public static func createExperiment(over http: any Odin.RawHTTP, body p_body: SagaRaw.NewExperiment) async throws -> SagaRaw.Experiment {
         var request = Odin.RawRequest(method: "POST", path: "/saga/v1/experiments")
         request.body = try Odin.RawBody.json(p_body)
@@ -3578,6 +3837,7 @@ public enum SagaRaw {
     }
 
     /// One experiment (saga.config.read); its rows need saga.traces.read, and their output saga.content.read
+    /// The text of target.system is in the answer only for a caller who holds saga.content.read. Everybody else gets target.system_sha256.
     public static func getExperiment(over http: any Odin.RawHTTP, id p_id: Swift.String, rows p_rows: GetExperimentRows? = nil, cursor p_cursor: Swift.String? = nil, limit p_limit: Swift.Int? = nil) async throws -> SagaRaw.Experiment {
         var query: [Foundation.URLQueryItem] = []
         if let p_rows { query.append(Foundation.URLQueryItem(name: "rows", value: p_rows.rawValue)) }
@@ -3588,10 +3848,21 @@ public enum SagaRaw {
     }
 
     /// Experiments side by side (saga.config.read and saga.traces.read)
-    /// 2 to 5 ids with a comma between them. At most 500 items that differ.
-    public static func getExperimentsCompare(over http: any Odin.RawHTTP, ids p_ids: Swift.String) async throws -> SagaRaw.ExperimentsCompared {
+    /// Either ids, 2 to 5 with a comma between them, or before and after, 1 to 5 each: the tries of the first version and those of the second. At most 500 items that differ. With before, after, score and better the answer also has a result: whether the difference can be chance, by an exact test on the cases, in a word and in sentences. A case is a group of items. All experiments must be finished and differ in their target alone, else 400 not_comparable with the field. Only scores that a judge of the experiments gave count. A case where one side gave no answer counts as the worst score for that side.
+    /// - score:
+    /// the id of the score config that counts
+    /// - better:
+    /// which side of the score is good; required with score
+    /// - by:
+    /// the judge whose scores count; required when more than one gives the config
+    public static func getExperimentsCompare(over http: any Odin.RawHTTP, ids p_ids: Swift.String? = nil, before p_before: Swift.String? = nil, after p_after: Swift.String? = nil, score p_score: Swift.String? = nil, better p_better: GetExperimentsCompareBetter? = nil, by p_by: Swift.String? = nil) async throws -> SagaRaw.ExperimentsCompared {
         var query: [Foundation.URLQueryItem] = []
-        query.append(Foundation.URLQueryItem(name: "ids", value: p_ids))
+        if let p_ids { query.append(Foundation.URLQueryItem(name: "ids", value: p_ids)) }
+        if let p_before { query.append(Foundation.URLQueryItem(name: "before", value: p_before)) }
+        if let p_after { query.append(Foundation.URLQueryItem(name: "after", value: p_after)) }
+        if let p_score { query.append(Foundation.URLQueryItem(name: "score", value: p_score)) }
+        if let p_better { query.append(Foundation.URLQueryItem(name: "better", value: p_better.rawValue)) }
+        if let p_by { query.append(Foundation.URLQueryItem(name: "by", value: p_by)) }
         let request = Odin.RawRequest(method: "GET", path: "/saga/v1/experiments/compare", query: query)
         return try await http.send(request).json((SagaRaw.ExperimentsCompared).self)
     }
@@ -3764,9 +4035,15 @@ public enum SagaRaw {
 
     /// The items of a version (saga.content.read)
     /// A page can hold fewer items than its limit when they are large.
-    public static func listDatasetItems(over http: any Odin.RawHTTP, id p_id: Swift.String, version p_version: Swift.Int? = nil, cursor p_cursor: Swift.String? = nil, limit p_limit: Swift.Int? = nil) async throws -> SagaRaw.DatasetItemList {
+    /// - of:
+    /// into how many parts the groups are cut
+    /// - take:
+    /// the numbers of the parts to list with commas between them
+    public static func listDatasetItems(over http: any Odin.RawHTTP, id p_id: Swift.String, version p_version: Swift.Int? = nil, of p_of: Swift.Int? = nil, take p_take: Swift.String? = nil, cursor p_cursor: Swift.String? = nil, limit p_limit: Swift.Int? = nil) async throws -> SagaRaw.DatasetItemList {
         var query: [Foundation.URLQueryItem] = []
         if let p_version { query.append(Foundation.URLQueryItem(name: "version", value: Swift.String(p_version))) }
+        if let p_of { query.append(Foundation.URLQueryItem(name: "of", value: Swift.String(p_of))) }
+        if let p_take { query.append(Foundation.URLQueryItem(name: "take", value: p_take)) }
         if let p_cursor { query.append(Foundation.URLQueryItem(name: "cursor", value: p_cursor)) }
         if let p_limit { query.append(Foundation.URLQueryItem(name: "limit", value: Swift.String(p_limit))) }
         let request = Odin.RawRequest(method: "GET", path: "/saga/v1/datasets/\(try Odin.PathValue.encode(p_id))/items", query: query)
@@ -3780,8 +4057,11 @@ public enum SagaRaw {
     }
 
     /// The experiments, the newest first (saga.config.read)
-    public static func listExperiments(over http: any Odin.RawHTTP, cursor p_cursor: Swift.String? = nil, limit p_limit: Swift.Int? = nil) async throws -> SagaRaw.ExperimentList {
+    /// - name:
+    /// only the experiments of exactly this name
+    public static func listExperiments(over http: any Odin.RawHTTP, name p_name: Swift.String? = nil, cursor p_cursor: Swift.String? = nil, limit p_limit: Swift.Int? = nil) async throws -> SagaRaw.ExperimentList {
         var query: [Foundation.URLQueryItem] = []
+        if let p_name { query.append(Foundation.URLQueryItem(name: "name", value: p_name)) }
         if let p_cursor { query.append(Foundation.URLQueryItem(name: "cursor", value: p_cursor)) }
         if let p_limit { query.append(Foundation.URLQueryItem(name: "limit", value: Swift.String(p_limit))) }
         let request = Odin.RawRequest(method: "GET", path: "/saga/v1/experiments", query: query)
@@ -3985,7 +4265,7 @@ public enum SagaRaw {
     }
 
     /// The score that a judge would give a span; it is not stored (saga.evals.write and saga.content.read)
-    /// 429 rate_limited over 30 requests a minute.
+    /// 429 rate_limited over 30 requests a minute. 502 upstream_error with the reason unreadable when the answer of the model was not one complete JSON object with a value; help then says what can be done.
     public static func tryJudge(over http: any Odin.RawHTTP, id p_id: Swift.String, body p_body: SagaRaw.OneSpan) async throws -> SagaRaw.Verdict {
         var request = Odin.RawRequest(method: "POST", path: "/saga/v1/judges/\(try Odin.PathValue.encode(p_id))/try")
         request.body = try Odin.RawBody.json(p_body)
