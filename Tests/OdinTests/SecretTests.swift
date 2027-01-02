@@ -197,6 +197,7 @@ private func shown(_ value: Any) -> String {
         let steps: [(secret: String, work: () async throws -> Void)] = [
             ("the pass\"word", { try await direct.password("the pass\"word", email: "a@example.com") }), ("credentials", { try await direct.password("credentials", email: "a@example.com") }),
             ("87654321", { try await direct.code("87654321") }), ("87654321", { try await direct.secondFactor("87654321") }),
+            ("the own one", { try await direct.newPassword("the own one") }),
             ("the-transaction-secret", { try await direct.sendCode(to: "a@example.com") }), ("the-transaction-secret", { _ = try await direct.passkey() }),
             ("the-transaction-secret", { try await direct.refresh() }), ("the-transaction-secret", { _ = try await direct.finish() }),
         ]

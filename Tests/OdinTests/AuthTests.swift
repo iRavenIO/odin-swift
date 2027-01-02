@@ -491,6 +491,47 @@ import Testing
         #expect(try await other.code("12345678") == .ready)
     }
 
+    @Test func aPasswordSetBySomebodyElseIsReplacedOnTheWay() async throws {
+        let heimdall = try FakeHeimdall {
+            $0.afterSecondFactor = "new_password"
+            $0.newPasswordFailures = [(400, "invalid_request", #"{"field":"password","reason":"password_rules","min":10,"max":200}"#),
+                                      (400, "invalid_request", #"{"field":"password","reason":"same_password"}"#)]
+        }
+        let odin = try heimdall.client()
+        let signIn = try await odin.auth.signInDirectly()
+        try await signIn.password("the given one", email: "a@example.com")
+        #expect(try await signIn.secondFactor("123456") == .newPassword)
+        let short = await failure { try await signIn.newPassword("short") }
+        #expect(short?.status == 400 && short?.details["reason"]?.string == "password_rules" && short?.details["min"] == 10)
+        let same = await failure { try await signIn.newPassword("the given one") }
+        #expect(same?.status == 400 && same?.details["reason"]?.string == "same_password")
+        // A refused password leaves the sign-in where it was.
+        #expect(await signIn.step == .newPassword)
+        #expect(try await signIn.newPassword("my very own one") == .verifyEmail)
+        #expect(try await signIn.refresh() == .ready)
+        #expect(try await signIn.finish().id == "usr_1")
+        let sent = try heimdall.requests("/heimdall/v1/signin/new-password").map { try JSONDecoder().decode([String: String].self, from: $0.body) }
+        #expect(sent.map { $0["password"] } == ["short", "the given one", "my very own one"])
+        #expect(sent.allSatisfy { $0["transaction_secret"] == "the-secret" && $0["transaction"]?.isEmpty == false })
+    }
+
+    @Test func aNewPasswordThatComesTooLateSaysSo() async throws {
+        let heimdall = try FakeHeimdall {
+            $0.afterSecondFactor = "new_password"
+            $0.newPasswordFailures = [(410, "transaction_expired", "{}")]
+        }
+        let signIn = try await heimdall.client().auth.signInDirectly()
+        try await signIn.secondFactor("123456")
+        let late = await failure { try await signIn.newPassword("my very own one") }
+        #expect(late?.status == 410 && late?.code == "transaction_expired")
+    }
+
+    @Test func aStepThatIsNotKnownKeepsItsName() async throws {
+        let heimdall = try FakeHeimdall { $0.afterSecondFactor = "a_step_of_later" }
+        let signIn = try await heimdall.client().auth.signInDirectly()
+        #expect(try await signIn.secondFactor("123456") == .other("a_step_of_later"))
+    }
+
     @Test func aPasskeyIsAskedForTheHostOfTheInstallationAlone() async throws {
         let heimdall = try FakeHeimdall()
         let asked = Box<String>()

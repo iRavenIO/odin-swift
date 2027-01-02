@@ -13,6 +13,8 @@ public actor DirectSignIn: Hidden {
         case firstFactor
         /// The time-based code of the user.
         case secondFactor
+        /// Somebody else set the password that passed. The user must choose an own one: call `newPassword(_:)`.
+        case newPassword
         /// The user must open the link in the mail to them. Then call `refresh()`.
         case verifyEmail
         /// Nothing is left: call `finish()`.
@@ -80,6 +82,7 @@ public actor DirectSignIn: Hidden {
         switch transaction.state {
         case .firstFactor: .firstFactor
         case .secondFactor: .secondFactor
+        case .newPassword: .newPassword
         case .verifyEmail: .verifyEmail
         case .ready: .ready
         default: .other(transaction.state.rawValue)
@@ -132,6 +135,16 @@ public actor DirectSignIn: Hidden {
     @discardableResult public func secondFactor(_ code: String) async throws -> Step {
         moved(try await HeimdallRaw.passSecondFactor(over: http(hiding: code), body: .init(
             code: code, transaction: transaction, transactionSecret: secret.reveal())))
+    }
+
+    /// Chooses the user's own password in place of one that somebody else set, and goes on with the sign-in.
+    ///
+    /// A password that is refused is an error with the status 400. The `reason` in its `details` is `password_rules`, with
+    /// the lengths `min` and `max`, or `same_password` for the one that was given. The step stays, so call it again with
+    /// another one. With `transaction_expired` a new sign-in is needed.
+    @discardableResult public func newPassword(_ password: String) async throws -> Step {
+        moved(try await HeimdallRaw.chooseNewPassword(over: http(hiding: password), body: .init(
+            password: password, transaction: transaction, transactionSecret: secret.reveal())))
     }
 
     /// Asks where the sign-in stands, for example after the user opened the link of a mail.

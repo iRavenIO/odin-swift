@@ -28,6 +28,10 @@ struct Behaviour: Sendable {
     var slow: Signal?
     /// Answers of the product route that come before the good ones.
     var productFailures: [Int] = []
+    /// The state of a direct sign-in after the second factor.
+    var afterSecondFactor = "verify_email"
+    /// Answers to a new password that come before the good ones: a status, a code and the details.
+    var newPasswordFailures: [(status: Int, code: String, details: String)] = []
     /// The end of a direct sign-in waits for it before it answers.
     var finishHold: Signal?
     /// Answers of the end of a direct sign-in that come before the good ones: a status, or 0 for a broken connection, a
@@ -169,7 +173,13 @@ final class FakeHeimdall: Sendable {
         case "/heimdall/userinfo": wire.answer(200, #"{"sub":"\#(state.withLock { $0.behaviour.userinfo })","name":"Ada"}"#)
         case "/heimdall/v1/signin/start": wire.answer(200, transaction("first_factor", secret: true))
         case "/heimdall/v1/signin/password": wire.answer(200, transaction("second_factor"))
-        case "/heimdall/v1/signin/totp": wire.answer(200, transaction("verify_email"))
+        case "/heimdall/v1/signin/totp": wire.answer(200, transaction(state.withLock { $0.behaviour.afterSecondFactor }))
+        case "/heimdall/v1/signin/new-password":
+            if let failed = state.withLock({ $0.behaviour.newPasswordFailures.isEmpty ? nil : $0.behaviour.newPasswordFailures.removeFirst() }) {
+                wire.answer(failed.status, #"{"error":{"code":"\#(failed.code)","message":"no","request_id":"req_1","details":\#(failed.details)}}"#)
+                return
+            }
+            wire.answer(200, transaction("verify_email"))
         case "/heimdall/v1/signin/transaction", "/heimdall/v1/signin/passkey/verify", "/heimdall/v1/signin/email-code/verify":
             wire.answer(200, transaction("ready"))
         case "/heimdall/v1/signin/email-code/send": wire.answer(204)

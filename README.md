@@ -58,7 +58,7 @@ let models = try await HuginnRaw.listUsableModels(over: odin.http)
 - An app and its extension, or two copies of an app, may share one Keychain item. When one signs the user out or signs somebody in, the session of the other ends and its `user` becomes nil. It never becomes the other user before a sign-in or a new start.
 - JSON with more than 64 objects and lists inside each other is refused with the reason `unexpected_answer`.
 - An app with its own screens uses `odin.auth.signInDirectly()`. When its `finish()` fails because a step is missing, after too many calls, or without a network, call it again within ten minutes of the start.
-- `ways.providers` names the outside providers, such as Apple. Their sign-in begins with `odin.auth.signIn(provider:)`: the browser of the system opens and goes to the provider at once. It needs Odin 0.5.3; an older one shows its own sign-in page. At the step `verifyEmail`, `refresh()` tells when the address was proved, also in another browser.
+- `ways.providers` names the outside providers, such as Apple. Their sign-in begins with `odin.auth.signIn(provider:)`: the browser of the system opens and goes to the provider at once. It needs Odin 0.5.3; an older one shows its own sign-in page. At the step `newPassword`, somebody else set the password that the user gave; `newPassword(_:)` takes an own one. It needs Odin 0.7.0. At the step `verifyEmail`, `refresh()` tells when the address was proved, also in another browser.
 
 ## An app with its own screens
 
